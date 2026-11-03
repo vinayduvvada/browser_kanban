@@ -14,11 +14,15 @@ var ICONS = {
   clock: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
   note: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>',
   dedup: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="13" height="13" rx="2"/><path d="M3 22v-1a2 2 0 0 1 2-2h1"/><path d="M3 13V7a2 2 0 0 1 2-2h1"/><path d="M3 6V5a2 2 0 0 1 2-2h1"/></svg>',
+  colGrip: '<svg width="12" height="16" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="4" cy="3" r="0.8" fill="currentColor" stroke="none"/><circle cx="8" cy="3" r="0.8" fill="currentColor" stroke="none"/><circle cx="4" cy="7" r="0.8" fill="currentColor" stroke="none"/><circle cx="8" cy="7" r="0.8" fill="currentColor" stroke="none"/><circle cx="4" cy="11" r="0.8" fill="currentColor" stroke="none"/><circle cx="8" cy="11" r="0.8" fill="currentColor" stroke="none"/></svg>',
   pin: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7"/><rect x="9" y="2" width="6" height="5" rx="1"/></svg>',
   palette: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
   broom: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10M12 12C6 12 2 16 2 16s4 6 10 6 10-6 10-6-4-4-10-4z"/></svg>',
   upload: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
-  download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+  download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  plus: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+  calendar: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  tag: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>'
 };
 
 function escapeHtml(str) { var d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML; }
@@ -27,6 +31,9 @@ function escapeHtml(str) { var d = document.createElement('div'); d.textContent 
 var openTabs = [], tagGroups = {}, tagGroupMeta = {}, knownTags = [], trashedGroups = [], kanbanStates = [];
 var isSelectMode = false;
 var tabLastVisited = {}, groupNotes = {};
+var todos = [], todoEditing = null, todoAddingChildFor = null, todoRendering = false, todoTagFilter = '';
+var todoAddOptionsOpen = false;
+var TODO_COLOR = '#8b5cf6';
 var DEFAULT_TAG = 'Other', windowsCollapsed = false;
 var TAB_LIMIT_WARN = 30;
 var currentSettings = {
@@ -35,7 +42,8 @@ var currentSettings = {
   cardPreviewCount: 4,
   toastDurationMs: 2800,
   tabAgingEnabled: true,
-  tabAgingDays: 3
+  tabAgingDays: 3,
+  todoColumnEnabled: true
 };
 var DEFAULT_STATES = [
   { id: 'backlog', name: 'Backlog', color: '#94a3b8' },
@@ -84,14 +92,16 @@ async function loadData() {
   currentSettings.toastDurationMs = settings.toastDurationMs || 2800;
   currentSettings.tabAgingEnabled = settings.tabAgingEnabled !== false;
   currentSettings.tabAgingDays = settings.tabAgingDays || 3;
+  currentSettings.todoColumnEnabled = settings.todoColumnEnabled !== false;
   // Load tab aging data
   var visitedResp = await sendMsg({ type: 'GET_TAB_LAST_VISITED' });
   if (visitedResp && visitedResp.ok) tabLastVisited = visitedResp.tabLastVisited || {};
   // Load group notes
   var notesResp = await sendMsg({ type: 'GET_GROUP_NOTES' });
   if (notesResp && notesResp.ok) groupNotes = notesResp.groupNotes || {};
-  var stored = await chrome.storage.local.get({ trashedGroups: [] });
+  var stored = await chrome.storage.local.get({ trashedGroups: [], todos: [] });
   trashedGroups = stored.trashedGroups || [];
+  todos = normalizeTodos(stored.todos);
   var now = Date.now(), cutoff = currentSettings.trashRetentionDays * 86400000, before = trashedGroups.length;
   trashedGroups = trashedGroups.filter(function (i) { return (now - i.deletedAt) < cutoff; });
   if (trashedGroups.length !== before) await chrome.storage.local.set({ trashedGroups: trashedGroups });
@@ -133,34 +143,51 @@ function getAgeClass(url) {
 function renderMarkdown(text) {
   if (!text) return '';
   var html = text;
-  // Code blocks (```...```) — escape content inside, then wrap
-  html = html.replace(/```([\s\S]*?)```/g, function (_, code) { return '<pre><code>' + escapeHtml(code.trim()) + '</code></pre>'; });
-  // Inline code — escape content inside, then wrap
-  html = html.replace(/`([^`]+)`/g, function (_, code) { return '<code>' + escapeHtml(code) + '</code>'; });
-  // Escape remaining plain text (outside already-replaced HTML tags)
-  html = html.replace(/(?:<[^>]+>)|([^<]+)/g, function (match, plainText) {
+
+  // 1. Fenced code blocks — escape content and replace before anything else
+  html = html.replace(/```([\s\S]*?)```/g, function (_, code) {
+    return '<pre><code>' + escapeHtml(code.trim()) + '</code></pre>';
+  });
+
+  // 2. Inline code — escape content and replace before anything else
+  html = html.replace(/`([^`]+)`/g, function (_, code) {
+    return '<code>' + escapeHtml(code) + '</code>';
+  });
+
+  // 3. Links [text](url) — must run before plain-text escaping to preserve raw URL
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, linkText, url) {
+    return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(linkText) + '</a>';
+  });
+
+  // 4. Headers (line-start patterns, safe to match before escaping)
+  html = html.replace(/^### (.+)$/gm, function (_, content) { return '<h3>' + escapeHtml(content) + '</h3>'; });
+  html = html.replace(/^## (.+)$/gm, function (_, content) { return '<h2>' + escapeHtml(content) + '</h2>'; });
+  html = html.replace(/^# (.+)$/gm, function (_, content) { return '<h1>' + escapeHtml(content) + '</h1>'; });
+
+  // 5. Blockquotes (line-start)
+  html = html.replace(/^> (.+)$/gm, function (_, content) { return '<blockquote>' + escapeHtml(content) + '</blockquote>'; });
+
+  // 6. Unordered lists — only match lines that start with "- " or "* " (anchored, avoids matching inside tags)
+  html = html.replace(/^[ \t]*[-*] (.+)$/gm, function (_, content) { return '<li>' + escapeHtml(content) + '</li>'; });
+  html = html.replace(/(<li>[\s\S]*?<\/li>\n?)+/g, function (match) { return '<ul>' + match + '</ul>'; });
+
+  // 7. Escape remaining plain text (runs of text outside already-converted HTML tags)
+  html = html.replace(/(?:<[^>]*>)|([^<]+)/g, function (match, plainText) {
     if (plainText !== undefined) return escapeHtml(plainText);
     return match;
   });
-  // Headers
-  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
-  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
-  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
-  // Bold & italic
+
+  // 8. Bold & italic (applied after plain-text escape so * chars in content are already safe)
   html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
   html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
-  // Blockquotes
-  html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
-  // Unordered lists — convert markers then wrap consecutive runs in <ul>
-  html = html.replace(/^[\-\*] (.+)$/gm, '<li>$1</li>');
-  html = html.replace(/(<li>[^\0]*?<\/li>(\n|<br>)*)+/g, function(match) { return '<ul>' + match + '</ul>'; });
-  // Links [text](url) — href uses the raw URL captured before escaping touched it
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-  // Line breaks
+
+  // 9. Line breaks
   html = html.replace(/\n/g, '<br>');
-  // Clean up double <br> after block elements
+
+  // 10. Clean up extra <br> after block elements
   html = html.replace(/(<\/(h[123]|pre|blockquote|ul)>)<br>/g, '$1');
+
   return html;
 }
 
@@ -333,9 +360,11 @@ function renderGroupCard(name) {
     : '';
   return '<div class="group-card' + pinClass + (tabs.length >= TAB_LIMIT_WARN ? ' group-card-overlimit-ring' : '') + '" draggable="true" data-group="' + escapeHtml(name) + '">' +
     '<div class="group-card-header">' +
+    '<div class="group-card-title-row">' +
     '<span class="group-card-color gc-color-dot" data-group="' + escapeHtml(name) + '" style="background:' + color + ';cursor:pointer" title="Change color"></span>' +
     pinBadge +
-    '<span class="group-card-name">' + escapeHtml(name) + '</span><span class="group-card-count">' + tabs.length + '</span>' + overLimitHtml +
+    '<span class="group-card-name" title="' + escapeHtml(name) + '">' + escapeHtml(name) + '</span><span class="group-card-count">' + tabs.length + '</span>' + overLimitHtml +
+    '</div>' +
     '<div class="group-card-actions">' +
       '<button class="gc-btn gc-pin' + (pinned ? ' gc-pin-active' : '') + '" data-group="' + escapeHtml(name) + '" title="' + (pinned ? 'Unpin' : 'Pin to top') + '">' + ICONS.pin + '</button>' +
       '<button class="gc-btn gc-note" data-group="' + escapeHtml(name) + '" title="Edit note">' + ICONS.note + '</button>' +
@@ -364,7 +393,7 @@ function filterKanbanBoard(query) {
 }
 
 function updateKanbanCounts() {
-  document.querySelectorAll('.kanban-column').forEach(function (col) {
+  document.querySelectorAll('.kanban-column[data-state-id]').forEach(function (col) {
     var visible = col.querySelectorAll('.group-card:not(.hidden-by-search)').length;
     var countEl = col.querySelector('.kanban-col-count');
     if (countEl) countEl.textContent = String(visible);
@@ -373,16 +402,24 @@ function updateKanbanCounts() {
 
 function renderKanbanBoard() {
   var board = document.getElementById('kanban-board');
-  board.innerHTML = kanbanStates.map(function (state) {
+  board.innerHTML = (currentSettings.todoColumnEnabled ? renderTodoColumnHtml() : '') + kanbanStates.map(function (state) {
     var groups = getGroupsForState(state.id);
     var emptyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>';
-    var cards = groups.length ? groups.map(renderGroupCard).join('') : '<div class="kanban-col-empty">' + emptyIcon + '<br>Drop groups here<br>or create one above</div>';
+    var cards = groups.length
+      ? groups.map(renderGroupCard).join('')
+      : '<div class="kanban-col-empty">' + emptyIcon + '<div class="kanban-col-empty-title">No groups yet</div><div class="kanban-col-empty-hint">Drop a card here or create a group above</div></div>';
     return '<div class="kanban-column" data-state-id="' + escapeHtml(state.id) + '">' +
-      '<div class="kanban-col-header"><div class="kanban-col-color" style="background:' + state.color + '"></div>' +
-      '<span class="kanban-col-name">' + escapeHtml(state.name) + '</span><span class="kanban-col-count">' + groups.length + '</span></div>' +
+      '<div class="kanban-col-header">' +
+      '<span class="col-drag-handle" title="Drag to reorder column">' + ICONS.colGrip + '</span>' +
+      '<div class="kanban-col-color" style="background:' + state.color + '"></div>' +
+      '<span class="kanban-col-name">' + escapeHtml(state.name) + '</span>' +
+      '<span class="kanban-col-count">' + groups.length + '</span>' +
+      '</div>' +
       '<div class="kanban-col-body">' + cards + '</div></div>';
   }).join('');
   attachAllBoardListeners();
+  var todoCol = document.getElementById('todo-column');
+  if (todoCol) attachTodoListeners(todoCol);
   updateTrashBadge();
   updateStats();
   // Re-apply kanban search if active
@@ -391,6 +428,45 @@ function renderKanbanBoard() {
 }
 
 function attachAllBoardListeners() {
+  // ── Column drag-and-drop reordering ──────────────────────────────
+  // Strategy: grip handle mousedown makes the column draggable;
+  // mouseup/dragend removes it so cards/tabs inside can drag freely.
+  var draggedColStateId = null;
+
+  document.querySelectorAll('.col-drag-handle').forEach(function (grip) {
+    var col = grip.closest('.kanban-column');
+    if (!col) return;
+
+    grip.addEventListener('mousedown', function () {
+      col.setAttribute('draggable', 'true');
+    });
+    // If mouseup happens before a drag starts, remove draggable immediately
+    grip.addEventListener('mouseup', function () {
+      col.setAttribute('draggable', 'false');
+    });
+
+    col.addEventListener('dragstart', function (e) {
+      // Only intercept when this column element itself is the drag source
+      // (bubbled dragstart from child cards/tabs should pass through untouched)
+      if (e.target !== col) return;
+      if (col.getAttribute('draggable') !== 'true') {
+        e.preventDefault();
+        return;
+      }
+      draggedColStateId = col.dataset.stateId;
+      e.dataTransfer.setData('application/x-column-move', draggedColStateId);
+      e.dataTransfer.effectAllowed = 'move';
+      col.classList.add('dragging-column');
+    });
+
+    col.addEventListener('dragend', function () {
+      col.setAttribute('draggable', 'false');
+      col.classList.remove('dragging-column');
+      document.querySelectorAll('.drag-over-column-insert').forEach(function (c) { c.classList.remove('drag-over-column-insert'); });
+      draggedColStateId = null;
+    });
+  });
+
   // Card drag (group between columns)
   document.querySelectorAll('.group-card[draggable]').forEach(function (card) {
     card.addEventListener('dragstart', function (e) {
@@ -404,21 +480,76 @@ function attachAllBoardListeners() {
     });
   });
 
-  // Column drop (for group move)
-  document.querySelectorAll('.kanban-column').forEach(function (col) {
+  // Column drop zones (handles column-move, group-move, and tab-data)
+  document.querySelectorAll('.kanban-column[data-state-id]').forEach(function (col) {
     col.addEventListener('dragover', function (e) {
-      if (e.dataTransfer.types.includes('application/x-group-move') || e.dataTransfer.types.includes('application/x-tab-data')) {
-        e.preventDefault(); col.classList.add('drag-over-column');
+      var types = e.dataTransfer.types;
+      if (types.includes('application/x-column-move')) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if (col.dataset.stateId !== draggedColStateId) {
+          document.querySelectorAll('.drag-over-column-insert').forEach(function (c) { c.classList.remove('drag-over-column-insert'); });
+          col.classList.add('drag-over-column-insert');
+        }
+      } else if (types.includes('application/x-group-move') || types.includes('application/x-tab-data')) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = types.includes('application/x-tab-data') ? 'copy' : 'move';
+        col.classList.add('drag-over-column');
       }
     });
-    col.addEventListener('dragleave', function (e) { if (!col.contains(e.relatedTarget)) col.classList.remove('drag-over-column'); });
+    col.addEventListener('dragleave', function (e) {
+      if (!col.contains(e.relatedTarget)) {
+        col.classList.remove('drag-over-column');
+        col.classList.remove('drag-over-column-insert');
+      }
+    });
     col.addEventListener('drop', function (e) {
       col.classList.remove('drag-over-column');
+      col.classList.remove('drag-over-column-insert');
+
+      if (e.dataTransfer.types.includes('application/x-column-move')) {
+        e.preventDefault();
+        var fromId = e.dataTransfer.getData('application/x-column-move');
+        var toId = col.dataset.stateId;
+        if (!fromId || fromId === toId) return;
+        var fromIdx = kanbanStates.findIndex(function (s) { return s.id === fromId; });
+        var toIdx = kanbanStates.findIndex(function (s) { return s.id === toId; });
+        if (fromIdx === -1 || toIdx === -1) return;
+        var moved = kanbanStates.splice(fromIdx, 1)[0];
+        kanbanStates.splice(toIdx, 0, moved);
+        chrome.runtime.sendMessage({ type: 'GET_DATA' }, function (data) {
+          var settings = (data && data.settings) ? Object.assign({}, data.settings) : {};
+          settings.kanbanStates = kanbanStates;
+          chrome.runtime.sendMessage({ type: 'SAVE_SETTINGS', settings: settings }, function () {
+            renderKanbanBoard();
+            showToast('Column order saved.');
+          });
+        });
+        return;
+      }
+
       if (e.dataTransfer.types.includes('application/x-group-move')) {
         e.preventDefault();
-        var gn = e.dataTransfer.getData('application/x-group-move'), sid = col.dataset.stateId;
+        var gn = e.dataTransfer.getData('application/x-group-move');
+        var sid = col.dataset.stateId;
         if (!gn || getGroupState(gn) === sid) return;
-        setGroupState(gn, sid).then(function () { renderKanbanBoard(); renderTabList(document.getElementById('tab-filter').value.trim()); showToast('"' + gn + '" moved to ' + getStateName(sid)); });
+        setGroupState(gn, sid).then(function () {
+          renderKanbanBoard();
+          renderTabList(document.getElementById('tab-filter').value.trim());
+          showToast('"' + gn + '" moved to ' + getStateName(sid));
+        });
+        return;
+      }
+
+      if (e.dataTransfer.types.includes('application/x-tab-data')) {
+        e.preventDefault();
+        var tabData;
+        try { tabData = JSON.parse(e.dataTransfer.getData('application/x-tab-data')); } catch (_) { return; }
+        if (!tabData || !tabData.url) return;
+        // If the drop landed directly on a card body (not the column backdrop), let the card handler take it
+        if (e.target.closest('.group-card')) return;
+        // Open the group picker pre-filtered to groups in this column state
+        openAddToGroupPicker([tabData], col.dataset.stateId);
       }
     });
   });
@@ -616,7 +747,7 @@ function attachAllBoardListeners() {
     btn.addEventListener('click', function (e) {
       e.stopPropagation(); var gn = btn.dataset.group;
       if (!confirm('Move "' + gn + '" to trash?')) return;
-      trashedGroups.push({ name: gn, tabs: tagGroups[gn] || [], deletedAt: Date.now() });
+      trashedGroups.push({ name: gn, tabs: tagGroups[gn] || [], meta: tagGroupMeta[gn] || {}, deletedAt: Date.now() });
       delete tagGroups[gn]; delete tagGroupMeta[gn];
       // Delete note too
       if (groupNotes[gn]) { delete groupNotes[gn]; chrome.runtime.sendMessage({ type: 'DELETE_GROUP_NOTE', groupName: gn }); }
@@ -801,10 +932,11 @@ function populateBulkGroupSelect() {
 
 /**
  * Opens a modal to pick or create a group, then adds tabsToAdd to it.
- * Used by the "+ Group" window-header button.
+ * Used by the "+ Group" window-header button and tab-drop-on-column.
  * @param {Array} tabsToAdd - [{url, title, favIconUrl}]
+ * @param {string} [preferredStateId] - When set, new groups are placed in this column state.
  */
-function openAddToGroupPicker(tabsToAdd) {
+function openAddToGroupPicker(tabsToAdd, preferredStateId) {
   closeGroupModal();
   var root = document.getElementById('modal-root');
   var groupNames = Object.keys(tagGroups).filter(function (n) { return n !== DEFAULT_TAG; }).sort();
@@ -825,6 +957,7 @@ function openAddToGroupPicker(tabsToAdd) {
     '<div class="modal-body" style="padding:14px 20px;display:flex;flex-direction:column;gap:10px">' +
       '<select class="add-group-select" id="picker-group-select">' + optionsHtml + '</select>' +
       '<div id="picker-new-group-row" style="display:none"><input type="text" class="new-tag-input" id="picker-new-group-input" placeholder="New group name…" maxlength="60" style="width:100%"></div>' +
+      (preferredStateId ? '<div style="font-size:11px;color:var(--text-muted);margin-top:-4px">New groups will be placed in <strong>' + escapeHtml(getStateName(preferredStateId)) + '</strong>.</div>' : '') +
       '<div style="max-height:140px;overflow-y:auto">' + previewHtml + '</div>' +
     '</div>' +
     '<div class="note-modal-footer">' +
@@ -847,7 +980,7 @@ function openAddToGroupPicker(tabsToAdd) {
   document.getElementById('picker-add').addEventListener('click', function () {
     var groupName = sel.value === '__new__' ? newInput.value.trim() : sel.value;
     if (!groupName) { if (sel.value === '__new__') newInput.focus(); else sel.focus(); return; }
-    doAddTabsToGroup(tabsToAdd, groupName);
+    doAddTabsToGroup(tabsToAdd, groupName, preferredStateId);
     closeGroupModal();
   });
   newInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('picker-add').click(); });
@@ -858,12 +991,13 @@ function openAddToGroupPicker(tabsToAdd) {
  * Skips duplicate URLs and reports result via toast.
  * @param {Array} tabsToAdd - [{url, title, favIconUrl}]
  * @param {string} groupName
+ * @param {string} [preferredStateId] - Column state for newly created groups.
  */
-function doAddTabsToGroup(tabsToAdd, groupName) {
+function doAddTabsToGroup(tabsToAdd, groupName, preferredStateId) {
   if (!tagGroups[groupName]) {
     tagGroups[groupName] = [];
     if (!tagGroupMeta[groupName]) tagGroupMeta[groupName] = {};
-    tagGroupMeta[groupName].stateId = kanbanStates.length ? kanbanStates[0].id : 'backlog';
+    tagGroupMeta[groupName].stateId = preferredStateId || (kanbanStates.length ? kanbanStates[0].id : 'backlog');
     tagGroupMeta[groupName].color = GROUP_COLORS[Object.keys(tagGroups).length % GROUP_COLORS.length];
   }
   var added = 0, skipped = 0;
@@ -940,6 +1074,424 @@ function createNewGroup() {
   Promise.all([saveTagGroups(), saveTagGroupMeta(), syncKnownTags()]).then(function () { renderKanbanBoard(); showToast('"' + name + '" created.'); });
 }
 
+// ── To-Do Column ──────────────────────────────────────────────────────
+function formatTodoDue(ts) {
+  var d = new Date(ts), now = new Date();
+  var time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  var dayDiff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  if (dayDiff === 0) return 'Today, ' + time;
+  if (dayDiff === 1) return 'Tomorrow, ' + time;
+  if (dayDiff === -1) return 'Yesterday, ' + time;
+  var opts = { month: 'short', day: 'numeric' };
+  if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString([], opts) + ', ' + time;
+}
+
+function toDatetimeLocalValue(ts) {
+  if (!ts) return '';
+  var d = new Date(ts);
+  function pad(n) { return String(n).padStart(2, '0'); }
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+function todoHasTag(item, tag) {
+  var t = tag.toLowerCase();
+  return (item.tags || []).some(function (x) { return x.toLowerCase() === t; });
+}
+
+function todoMatchesTagFilter(item) {
+  if (!todoTagFilter) return true;
+  return todoHasTag(item, todoTagFilter) || item.children.some(function (c) { return todoHasTag(c, todoTagFilter); });
+}
+
+function getAllTodoTags() {
+  var seen = {}, out = [];
+  todos.forEach(function (t) {
+    [t].concat(t.children).forEach(function (x) {
+      (x.tags || []).forEach(function (tag) {
+        var k = tag.toLowerCase();
+        if (!seen[k]) { seen[k] = true; out.push(tag); }
+      });
+    });
+  });
+  return out.sort(function (a, b) { return a.localeCompare(b); });
+}
+
+function renderTodoMeta(item) {
+  var now = Date.now();
+  var status = getTodoDueStatus(item, now);
+  var html = '';
+  if (status !== 'none') {
+    var label = status === 'overdue' ? 'Overdue · ' + formatTodoDue(item.dueAt) : 'Due ' + formatTodoDue(item.dueAt);
+    html += '<span class="todo-due todo-due-' + status + '" title="' + escapeHtml(new Date(item.dueAt).toLocaleString()) + '">' + ICONS.clock + escapeHtml(label) + '</span>';
+  }
+  (item.tags || []).forEach(function (tag) {
+    var active = todoTagFilter && tag.toLowerCase() === todoTagFilter.toLowerCase();
+    html += '<button class="todo-tag' + (active ? ' active' : '') + '" data-tag="' + escapeHtml(tag) + '" title="Filter by tag">#' + escapeHtml(tag) + '</button>';
+  });
+  return html ? '<div class="todo-meta">' + html + '</div>' : '';
+}
+
+function renderTodoRow(item, parentId) {
+  var isChild = !!parentId;
+  var id = isChild ? parentId : item.id;
+  var childId = isChild ? item.id : null;
+  var editing = !!todoEditing && todoEditing.id === id && todoEditing.childId === childId;
+  var textHtml = '<div class="todo-main">' + (editing
+    ? '<input type="text" class="todo-edit-input" maxlength="' + TODO_MAX_TEXT_LENGTH + '" value="' + escapeHtml(item.text) + '">'
+    : '<span class="todo-text" title="Double-click to edit">' + escapeHtml(item.text) + '</span>') +
+    renderTodoMeta(item) + '</div>';
+  var overdue = getTodoDueStatus(item, Date.now()) === 'overdue';
+  var progressHtml = '', addChildBtn = '';
+  if (!isChild) {
+    var p = getTodoProgress(item);
+    if (p.total) progressHtml = '<span class="todo-progress" title="Sub-todos completed">' + p.done + '/' + p.total + '</span>';
+    var full = item.children.length >= TODO_MAX_CHILDREN;
+    addChildBtn = '<button class="todo-btn todo-add-child"' + (full ? ' disabled' : '') + ' title="' +
+      (full ? 'Limit of ' + TODO_MAX_CHILDREN + ' sub-todos reached' : 'Add sub-todo (' + item.children.length + '/' + TODO_MAX_CHILDREN + ')') + '">' + ICONS.plus + '</button>';
+  }
+  return '<div class="todo-row' + (isChild ? ' todo-row-child' : '') + (item.done ? ' todo-done' : '') + (overdue ? ' todo-overdue' : '') + '" data-id="' + escapeHtml(id) + '"' +
+    (isChild ? ' data-child-id="' + escapeHtml(childId) + '"' : '') + '>' +
+    '<input type="checkbox" class="todo-check"' + (item.done ? ' checked' : '') + ' title="Mark as ' + (item.done ? 'not done' : 'done') + '">' +
+    textHtml + progressHtml +
+    '<div class="todo-actions">' + addChildBtn +
+      '<button class="todo-btn todo-details" title="Tags &amp; complete-by date">' + ICONS.calendar + '</button>' +
+      '<button class="todo-btn todo-edit" title="Edit">' + ICONS.edit + '</button>' +
+      '<button class="todo-btn todo-del" title="Delete">' + ICONS.trash + '</button>' +
+    '</div></div>';
+}
+
+function renderTodoItem(item) {
+  var childrenHtml = item.children.map(function (c) { return renderTodoRow(c, item.id); }).join('');
+  var addChildHtml = (todoAddingChildFor === item.id && item.children.length < TODO_MAX_CHILDREN)
+    ? '<div class="todo-child-form"><input type="text" class="todo-child-input" data-id="' + escapeHtml(item.id) + '" maxlength="' + TODO_MAX_TEXT_LENGTH +
+      '" placeholder="Sub-todo ' + (item.children.length + 1) + '/' + TODO_MAX_CHILDREN + ' — Enter to add, Esc to close"></div>'
+    : '';
+  return '<div class="todo-item' + (item.done ? ' todo-item-done' : '') + '">' + renderTodoRow(item, null) +
+    ((childrenHtml || addChildHtml) ? '<div class="todo-children">' + childrenHtml + addChildHtml + '</div>' : '') + '</div>';
+}
+
+function renderTodoColumnHtml() {
+  var openCount = todos.filter(function (t) { return !t.done; }).length;
+  var overdueCount = getOverdueTodos(todos, Date.now()).length;
+  var hasDone = todos.some(function (t) { return t.done || t.children.some(function (c) { return c.done; }); });
+  var visible = todos.filter(todoMatchesTagFilter);
+  var listHtml = visible.length
+    ? visible.map(renderTodoItem).join('')
+    : todos.length
+      ? '<div class="kanban-col-empty"><div class="kanban-col-empty-title">No todos tagged #' + escapeHtml(todoTagFilter) + '</div></div>'
+      : '<div class="kanban-col-empty"><div class="kanban-col-empty-title">No todos yet</div><div class="kanban-col-empty-hint">Type above and press Enter to add one</div></div>';
+  var filterHtml = todoTagFilter
+    ? '<div class="todo-filter-bar">' + ICONS.tag + ' Filtered by <strong>#' + escapeHtml(todoTagFilter) + '</strong><button class="todo-filter-clear" title="Clear tag filter">' + ICONS.xSm + '</button></div>'
+    : '';
+  return '<div class="kanban-column todo-column" id="todo-column">' +
+    '<div class="kanban-col-header">' +
+    '<div class="kanban-col-color" style="background:' + TODO_COLOR + '"></div>' +
+    '<span class="kanban-col-name">To-Do</span>' +
+    (overdueCount ? '<span class="todo-overdue-count" title="Overdue todos">' + overdueCount + ' overdue</span>' : '') +
+    (hasDone ? '<button class="todo-clear-done" title="Remove completed todos">Clear done</button>' : '') +
+    '<span class="kanban-col-count" title="Open todos">' + openCount + '</span>' +
+    '</div>' +
+    '<div class="todo-add-form">' +
+      '<div class="todo-add-row">' +
+        '<input type="text" class="todo-add-input" id="todo-add-input" maxlength="' + TODO_MAX_TEXT_LENGTH + '" placeholder="Add a todo… (Enter)">' +
+        '<button class="todo-add-options-toggle' + (todoAddOptionsOpen ? ' active' : '') + '" title="Tags &amp; complete-by (optional)">' + ICONS.calendar + '</button>' +
+      '</div>' +
+      '<div class="todo-add-options"' + (todoAddOptionsOpen ? '' : ' style="display:none"') + '>' +
+        '<input type="text" class="todo-add-input todo-add-extra" id="todo-add-tags" placeholder="Tags (optional), e.g. work, urgent">' +
+        '<input type="datetime-local" class="todo-add-input todo-add-extra" id="todo-add-due" title="Complete by (optional)">' +
+      '</div>' +
+    '</div>' +
+    filterHtml +
+    '<div class="kanban-col-body todo-list">' + listHtml + '</div></div>';
+}
+
+// ── To-Do Details Modal (tags + complete-by date/time) ───────────────
+function openTodoDetails(id, childId) {
+  var target = findTodoTarget(todos, id, childId);
+  if (!target) return;
+  closeGroupModal();
+  var suggestions = getAllTodoTags();
+  var root = document.getElementById('modal-root');
+  root.innerHTML = '<div class="modal-overlay" id="modal-overlay"><div class="modal" style="width:480px">' +
+    '<div class="modal-header"><h2>' + ICONS.calendar + ' ' + (childId ? 'Sub-todo' : 'Todo') + ' details</h2>' +
+    '<button class="modal-close" id="modal-close">' + ICONS.x + '</button></div>' +
+    '<div class="modal-body todo-detail-body">' +
+      '<label class="todo-detail-label" for="todo-detail-text">Title</label>' +
+      '<input type="text" class="todo-detail-input" id="todo-detail-text" maxlength="' + TODO_MAX_TEXT_LENGTH + '" value="' + escapeHtml(target.text) + '">' +
+      '<label class="todo-detail-label" for="todo-detail-tags">Tags</label>' +
+      '<input type="text" class="todo-detail-input" id="todo-detail-tags" placeholder="e.g. work, urgent" value="' + escapeHtml((target.tags || []).join(', ')) + '">' +
+      '<div class="todo-detail-hint">Comma-separated, up to ' + TODO_MAX_TAGS + ' tags.</div>' +
+      (suggestions.length ? '<div class="todo-detail-suggestions">' + suggestions.map(function (t) {
+        return '<button type="button" class="todo-tag todo-tag-suggest" data-tag="' + escapeHtml(t) + '">#' + escapeHtml(t) + '</button>';
+      }).join('') + '</div>' : '') +
+      '<label class="todo-detail-label" for="todo-detail-due">Complete by</label>' +
+      '<div class="todo-detail-due-row">' +
+        '<input type="datetime-local" class="todo-detail-input" id="todo-detail-due" value="' + toDatetimeLocalValue(target.dueAt) + '">' +
+        '<button type="button" class="btn btn-cancel todo-detail-clear" id="todo-detail-clear">Clear</button>' +
+      '</div>' +
+      '<div class="todo-detail-quick">' +
+        '<button type="button" class="todo-quick" data-quick="1h">In 1 hour</button>' +
+        '<button type="button" class="todo-quick" data-quick="eod">Today 6 PM</button>' +
+        '<button type="button" class="todo-quick" data-quick="tom">Tomorrow 9 AM</button>' +
+        '<button type="button" class="todo-quick" data-quick="week">In 1 week</button>' +
+      '</div>' +
+      '<div class="todo-detail-hint">You\'ll get a browser notification when this time passes and the todo is not done.</div>' +
+    '</div>' +
+    '<div class="note-modal-footer">' +
+      '<button class="btn btn-cancel" id="todo-detail-cancel">Cancel</button>' +
+      '<button class="btn btn-save" id="todo-detail-save">Save</button>' +
+    '</div>' +
+  '</div></div>';
+
+  var textEl = document.getElementById('todo-detail-text');
+  var tagsEl = document.getElementById('todo-detail-tags');
+  var dueEl = document.getElementById('todo-detail-due');
+
+  root.querySelectorAll('.todo-tag-suggest').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tagsEl.value = normalizeTags(tagsEl.value + ',' + btn.dataset.tag).join(', ');
+    });
+  });
+  root.querySelectorAll('.todo-quick').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var d = new Date();
+      if (btn.dataset.quick === '1h') d = new Date(Date.now() + 3600000);
+      else if (btn.dataset.quick === 'eod') d.setHours(18, 0, 0, 0);
+      else if (btn.dataset.quick === 'tom') { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); }
+      else if (btn.dataset.quick === 'week') d = new Date(Date.now() + 7 * 86400000);
+      dueEl.value = toDatetimeLocalValue(d.getTime());
+    });
+  });
+  document.getElementById('todo-detail-clear').addEventListener('click', function () { dueEl.value = ''; });
+  document.getElementById('modal-close').addEventListener('click', closeGroupModal);
+  document.getElementById('modal-overlay').addEventListener('click', function (e) { if (e.target === this) closeGroupModal(); });
+  document.getElementById('todo-detail-cancel').addEventListener('click', closeGroupModal);
+
+  function save() {
+    if (!textEl.value.trim()) { showToast('Title is required.', true); textEl.focus(); return; }
+    var dueAt = dueEl.value ? new Date(dueEl.value).getTime() : null;
+    if (dueEl.value && isNaN(dueAt)) { showToast('Invalid date/time.', true); dueEl.focus(); return; }
+    if (!setTodoDetails(todos, id, childId, { text: textEl.value, tags: tagsEl.value, dueAt: dueAt })) {
+      showToast('Todo no longer exists.', true);
+      closeGroupModal();
+      return;
+    }
+    closeGroupModal();
+    commitTodos();
+    showToast(dueAt && dueAt <= Date.now() ? 'Saved — this todo is already overdue.' : 'Todo saved.');
+  }
+  document.getElementById('todo-detail-save').addEventListener('click', save);
+  root.querySelectorAll('.todo-detail-input').forEach(function (el) {
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); save(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeGroupModal(); }
+    });
+  });
+  textEl.focus();
+}
+
+function saveTodos() {
+  return chrome.storage.local.set({ todos: todos }).catch(function (e) { showToast('Failed to save todos: ' + (e.message || e), true); });
+}
+
+function refreshTodoColumn(focus) {
+  var col = document.getElementById('todo-column');
+  if (!col) return;
+  var list = col.querySelector('.todo-list');
+  var scrollTop = list ? list.scrollTop : 0;
+  var addFieldIds = ['todo-add-input', 'todo-add-tags', 'todo-add-due'];
+  var pendingAddValues = {};
+  var focusedAddId = null;
+  addFieldIds.forEach(function (fid) {
+    var f = col.querySelector('#' + fid);
+    if (!f) return;
+    pendingAddValues[fid] = focus === 'add' ? '' : f.value;
+    if (document.activeElement === f) focusedAddId = fid;
+  });
+  todoRendering = true;
+  col.outerHTML = renderTodoColumnHtml();
+  todoRendering = false;
+  col = document.getElementById('todo-column');
+  col.querySelector('.todo-list').scrollTop = scrollTop;
+  addFieldIds.forEach(function (fid) {
+    if (pendingAddValues[fid]) col.querySelector('#' + fid).value = pendingAddValues[fid];
+  });
+  attachTodoListeners(col);
+  var el = null;
+  if (todoEditing) el = col.querySelector('.todo-edit-input');
+  else if (todoAddingChildFor) el = col.querySelector('.todo-child-input');
+  else if (focus === 'add') el = col.querySelector('#todo-add-input');
+  else if (focusedAddId) el = col.querySelector('#' + focusedAddId);
+  if (el) {
+    el.focus();
+    if (el.classList.contains('todo-edit-input')) el.select();
+  }
+}
+
+function commitTodos(focus) {
+  refreshTodoColumn(focus);
+  saveTodos();
+}
+
+// Applies any in-progress inline edit to the model before another action re-renders the column
+function captureOpenTodoEdit(col) {
+  if (!todoEditing) return;
+  var input = col.querySelector('.todo-edit-input');
+  if (input) updateTodoText(todos, todoEditing.id, todoEditing.childId, input.value);
+  todoEditing = null;
+}
+
+function attachTodoListeners(col) {
+  var addInput = col.querySelector('#todo-add-input');
+  var addTagsInput = col.querySelector('#todo-add-tags');
+  var addDueInput = col.querySelector('#todo-add-due');
+
+  function submitNewTodo() {
+    if (!addInput.value.trim()) { showToast('Enter a todo title.', true); addInput.focus(); return; }
+    var dueAt = addDueInput.value ? new Date(addDueInput.value).getTime() : null;
+    if (addDueInput.value && isNaN(dueAt)) { showToast('Invalid date/time.', true); addDueInput.focus(); return; }
+    captureOpenTodoEdit(col);
+    var item = addTodo(todos, addInput.value);
+    if (!item) return;
+    setTodoDetails(todos, item.id, null, { tags: addTagsInput.value, dueAt: dueAt });
+    todoAddingChildFor = null;
+    commitTodos('add');
+    if (dueAt && dueAt <= Date.now()) showToast('Todo added — it is already overdue.');
+  }
+
+  [addInput, addTagsInput, addDueInput].forEach(function (field) {
+    field.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitNewTodo();
+      } else if (e.key === 'Escape') {
+        field.value = '';
+        field.blur();
+      }
+    });
+  });
+
+  col.addEventListener('change', function (e) {
+    if (!e.target.classList.contains('todo-check')) return;
+    var row = e.target.closest('.todo-row');
+    captureOpenTodoEdit(col);
+    if (toggleTodo(todos, row.dataset.id, row.dataset.childId || null)) commitTodos();
+  });
+
+  col.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn || btn.disabled) return;
+    if (btn.classList.contains('todo-add-options-toggle')) {
+      todoAddOptionsOpen = !todoAddOptionsOpen;
+      btn.classList.toggle('active', todoAddOptionsOpen);
+      col.querySelector('.todo-add-options').style.display = todoAddOptionsOpen ? '' : 'none';
+      (todoAddOptionsOpen && addInput.value.trim() ? addTagsInput : addInput).focus();
+      return;
+    }
+    if (btn.classList.contains('todo-tag')) {
+      captureOpenTodoEdit(col);
+      var tag = btn.dataset.tag;
+      todoTagFilter = (todoTagFilter && todoTagFilter.toLowerCase() === tag.toLowerCase()) ? '' : tag;
+      refreshTodoColumn();
+      return;
+    }
+    if (btn.classList.contains('todo-filter-clear')) {
+      todoTagFilter = '';
+      refreshTodoColumn();
+      return;
+    }
+    if (btn.classList.contains('todo-clear-done')) {
+      captureOpenTodoEdit(col);
+      todoAddingChildFor = null;
+      todos = clearCompletedTodos(todos);
+      commitTodos();
+      showToast('Cleared completed todos.');
+      return;
+    }
+    var row = btn.closest('.todo-row');
+    if (!row) return;
+    var id = row.dataset.id, childId = row.dataset.childId || null;
+    if (btn.classList.contains('todo-add-child')) {
+      captureOpenTodoEdit(col);
+      todoAddingChildFor = todoAddingChildFor === id ? null : id;
+      commitTodos();
+    } else if (btn.classList.contains('todo-details')) {
+      captureOpenTodoEdit(col);
+      todoAddingChildFor = null;
+      commitTodos();
+      openTodoDetails(id, childId);
+    } else if (btn.classList.contains('todo-edit')) {
+      captureOpenTodoEdit(col);
+      todoAddingChildFor = null;
+      todoEditing = { id: id, childId: childId };
+      commitTodos();
+    } else if (btn.classList.contains('todo-del')) {
+      var parent = findTodo(todos, id);
+      if (!childId && parent && parent.children.length &&
+          !confirm('Delete this todo and its ' + parent.children.length + ' sub-todo(s)?')) return;
+      captureOpenTodoEdit(col);
+      if (!childId && todoAddingChildFor === id) todoAddingChildFor = null;
+      if (deleteTodo(todos, id, childId)) commitTodos();
+    }
+  });
+
+  col.addEventListener('dblclick', function (e) {
+    if (!e.target.classList.contains('todo-text')) return;
+    var row = e.target.closest('.todo-row');
+    captureOpenTodoEdit(col);
+    todoAddingChildFor = null;
+    todoEditing = { id: row.dataset.id, childId: row.dataset.childId || null };
+    commitTodos();
+  });
+
+  var editInput = col.querySelector('.todo-edit-input');
+  if (editInput) {
+    var finishEdit = function (save) {
+      if (todoRendering || !todoEditing || !document.contains(editInput)) return;
+      var ed = todoEditing;
+      todoEditing = null;
+      if (save && updateTodoText(todos, ed.id, ed.childId, editInput.value)) commitTodos();
+      else refreshTodoColumn();
+    };
+    editInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); finishEdit(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); finishEdit(false); }
+    });
+    // Deferred so clicks on other todo controls are handled first
+    editInput.addEventListener('blur', function () { setTimeout(function () { finishEdit(true); }, 150); });
+  }
+
+  var childInput = col.querySelector('.todo-child-input');
+  if (childInput) {
+    childInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!childInput.value.trim()) return;
+        var res = addChildTodo(todos, childInput.dataset.id, childInput.value);
+        if (!res.ok) { showToast(res.error, true); return; }
+        var parent = findTodo(todos, childInput.dataset.id);
+        if (parent && parent.children.length >= TODO_MAX_CHILDREN) {
+          todoAddingChildFor = null;
+          showToast('Reached the limit of ' + TODO_MAX_CHILDREN + ' sub-todos.');
+        }
+        commitTodos();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        todoAddingChildFor = null;
+        refreshTodoColumn();
+      }
+    });
+    childInput.addEventListener('blur', function () {
+      setTimeout(function () {
+        if (todoRendering || !document.contains(childInput) || childInput.value.trim()) return;
+        todoAddingChildFor = null;
+        refreshTodoColumn();
+      }, 150);
+    });
+  }
+}
+
 // ── Toast ─────────────────────────────────────────────────────────────
 function showToast(msg, isError) {
   var toast = document.getElementById('toast');
@@ -953,6 +1505,17 @@ function showToast(msg, isError) {
 var _storageRefreshTimer = null;
 chrome.storage.onChanged.addListener(function (changes, area) {
   if (area !== 'local') return;
+  if (changes.todos && JSON.stringify(normalizeTodos(changes.todos.newValue)) !== JSON.stringify(todos)) {
+    todos = normalizeTodos(changes.todos.newValue);
+    refreshTodoColumn();
+  }
+  if (changes.settings) {
+    var todoEnabled = ((changes.settings.newValue || {}).todoColumnEnabled) !== false;
+    if (todoEnabled !== currentSettings.todoColumnEnabled) {
+      currentSettings.todoColumnEnabled = todoEnabled;
+      renderKanbanBoard();
+    }
+  }
   if (changes.tagGroups || changes.tagGroupMeta) {
     // Debounce to avoid multiple rapid refreshes
     clearTimeout(_storageRefreshTimer);
@@ -1018,6 +1581,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Kanban search
   document.getElementById('kanban-search').addEventListener('input', function (e) { filterKanbanBoard(e.target.value.trim()); });
+
+  // Keep To-Do due/overdue indicators current (skip while inline editing)
+  setInterval(function () {
+    if (!todoEditing && !todoAddingChildFor) refreshTodoColumn();
+  }, 30000);
 
   // Multi-tab select mode
   document.getElementById('select-mode-btn').addEventListener('click', function () {
@@ -1092,6 +1660,15 @@ document.addEventListener('DOMContentLoaded', function () {
       // Refresh tabs
       e.preventDefault();
       loadOpenTabs().then(function () { renderTabList(document.getElementById('tab-filter').value.trim()); showToast('Refreshed.'); });
+    } else if (e.key === 't' || e.key === 'T') {
+      // Cycle theme
+      e.preventDefault();
+      var tcBtn = document.getElementById('theme-cycle-btn');
+      if (tcBtn) tcBtn.click();
+    } else if (e.key === 'Escape') {
+      // Close any open swatch popover
+      var pop = document.querySelector('.color-swatch-popover');
+      if (pop) { pop.remove(); return; }
     }
   });
 });

@@ -13,6 +13,7 @@ var ICONS = {
 // ── State ─────────────────────────────────────────────────────────────
 var trashedGroups = [];
 var tagGroups = {};
+var tagGroupMeta = {};
 
 // ── Helpers ───────────────────────────────────────────────────────────
 function escapeHtml(str) {
@@ -31,9 +32,10 @@ function showToast(msg, isError) {
 
 // ── Data ──────────────────────────────────────────────────────────────
 async function loadData() {
-  var stored = await chrome.storage.local.get({ trashedGroups: [], tagGroups: {}, settings: {} });
+  var stored = await chrome.storage.local.get({ trashedGroups: [], tagGroups: {}, tagGroupMeta: {}, settings: {} });
   trashedGroups = stored.trashedGroups || [];
   tagGroups = stored.tagGroups || {};
+  tagGroupMeta = stored.tagGroupMeta || {};
 
   // Read settings
   var settings = stored.settings || {};
@@ -58,6 +60,10 @@ async function saveTrash() {
 
 async function saveTagGroups() {
   await chrome.runtime.sendMessage({ type: 'SAVE_TAG_GROUPS', tagGroups: tagGroups });
+}
+
+async function saveTagGroupMeta(meta) {
+  await chrome.runtime.sendMessage({ type: 'SAVE_TAG_GROUP_META', tagGroupMeta: meta });
 }
 
 async function syncKnownTags() {
@@ -155,9 +161,10 @@ function attachListeners() {
 
         var restoreName = tagGroups[item.name] ? item.name + ' (restored)' : item.name;
         tagGroups[restoreName] = item.tabs;
+        if (item.meta) tagGroupMeta[restoreName] = item.meta;
         trashedGroups.splice(idx, 1);
 
-        Promise.all([saveTagGroups(), syncKnownTags(), saveTrash()])
+        Promise.all([saveTagGroups(), saveTagGroupMeta(tagGroupMeta), syncKnownTags(), saveTrash()])
           .then(function () {
             renderTrashList();
             showToast('Tag "' + restoreName + '" restored.');

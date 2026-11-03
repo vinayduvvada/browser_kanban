@@ -1,3 +1,5 @@
+importScripts('todo.js');
+
 // ── Constants ──────────────────────────────────────────────────────────
 const SETTINGS_DEFAULTS = {
   defaultProject: '',
@@ -27,10 +29,16 @@ const SETTINGS_DEFAULTS = {
   // Popup: Multiple Tabs scope
   multiTabScope: 'current_window',
   // Action click mode: 'sidebar' or 'popup'
-  popupMode: 'sidebar'
+  popupMode: 'sidebar',
+  // Dashboard: To-Do column
+  todoColumnEnabled: true,
+  todoNotificationsEnabled: true
 };
 
 const ALARM_NAME = 'tab-session-auto-snapshot';
+const TODO_ALARM_NAME = 'todo-due-check';
+const TODO_NOTIFICATION_PREFIX = 'todo-due:';
+const TODO_MAX_INDIVIDUAL_NOTIFICATIONS = 3;
 
 // ── Helpers ───────────────────────────────────────────────────────────
 function generateId() {
@@ -192,7 +200,84 @@ async function autoSnapshot() {
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM_NAME) autoSnapshot().catch(console.error);
+  if (alarm.name === TODO_ALARM_NAME) checkOverdueTodos().catch(console.error);
 });
+
+// ── To-Do Due Notifications ───────────────────────────────────────────
+async function ensureTodoAlarm() {
+  const existing = await chrome.alarms.get(TODO_ALARM_NAME);
+  if (!existing) await chrome.alarms.create(TODO_ALARM_NAME, { periodInMinutes: 1 });
+}
+
+function formatTodoDue(ts) {
+  return new Date(ts).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+let todoCheckChain = Promise.resolve();
+
+// Serialized so concurrent triggers (alarm + storage change) cannot double-notify
+function checkOverdueTodos() {
+  todoCheckChain = todoCheckChain.then(runOverdueTodoCheck, runOverdueTodoCheck);
+  return todoCheckChain;
+}
+
+async function runOverdueTodoCheck() {
+  const settings = await getSettings();
+  const { todos, todoNotified } = await chrome.storage.local.get({ todos: [], todoNotified: {} });
+  const list = normalizeTodos(todos);
+  const notified = pruneTodoNotified(list, todoNotified);
+  const enabled = settings.todoColumnEnabled !== false && settings.todoNotificationsEnabled !== false;
+  const due = (enabled && chrome.notifications) ? selectTodosToNotify(list, notified, Date.now()) : [];
+  const iconUrl = chrome.runtime.getURL('icons/icon128.png');
+
+  if (due.length > TODO_MAX_INDIVIDUAL_NOTIFICATIONS) {
+    await chrome.notifications.create(TODO_NOTIFICATION_PREFIX + 'summary:' + Date.now(), {
+      type: 'list',
+      iconUrl,
+      title: due.length + ' to-dos are overdue',
+      message: 'Open the dashboard to review them.',
+      items: due.slice(0, 5).map(o => ({ title: o.text, message: 'Due ' + formatTodoDue(o.dueAt) })),
+      priority: 2,
+      requireInteraction: true
+    }).catch(console.error);
+  } else {
+    for (const o of due) {
+      await chrome.notifications.create(TODO_NOTIFICATION_PREFIX + o.key + ':' + o.dueAt, {
+        type: 'basic',
+        iconUrl,
+        title: 'To-do overdue',
+        message: o.text,
+        contextMessage: (o.parentText ? 'Sub-todo of "' + o.parentText + '" · ' : '') + 'Due ' + formatTodoDue(o.dueAt),
+        priority: 2,
+        requireInteraction: true
+      }).catch(console.error);
+    }
+  }
+
+  due.forEach(o => { notified[o.key] = o.dueAt; });
+  if (JSON.stringify(notified) !== JSON.stringify(todoNotified)) {
+    await chrome.storage.local.set({ todoNotified: notified });
+  }
+}
+
+async function openDashboardTab() {
+  const url = chrome.runtime.getURL('dashboard.html');
+  const existing = (await chrome.tabs.query({})).find(t => t.url && t.url.startsWith(url));
+  if (existing) {
+    await chrome.tabs.update(existing.id, { active: true });
+    await chrome.windows.update(existing.windowId, { focused: true });
+  } else {
+    await chrome.tabs.create({ url });
+  }
+}
+
+if (chrome.notifications) {
+  chrome.notifications.onClicked.addListener((notificationId) => {
+    if (!notificationId.startsWith(TODO_NOTIFICATION_PREFIX)) return;
+    chrome.notifications.clear(notificationId);
+    openDashboardTab().catch(console.error);
+  });
+}
 
 // ── Lifecycle ─────────────────────────────────────────────────────────
 chrome.runtime.onInstalled.addListener(async () => {
@@ -209,13 +294,20 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (!existing.archivedGroups) await chrome.storage.local.set({ archivedGroups: [] });
   if (!existing.tabLastVisited) await chrome.storage.local.set({ tabLastVisited: {} });
   if (!existing.groupNotes) await chrome.storage.local.set({ groupNotes: {} });
+  if (!existing.todos) await chrome.storage.local.set({ todos: [] });
+  if (existing.settings && existing.settings.todoColumnEnabled === undefined) {
+    await chrome.storage.local.set({ settings: { ...existing.settings, todoColumnEnabled: true } });
+  }
   await setupAlarm();
+  await ensureTodoAlarm();
   await updateBadgeCount();
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   await setupAlarm();
+  await ensureTodoAlarm();
   await updateBadgeCount();
+  await checkOverdueTodos();
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -229,7 +321,12 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.tagGroups) {
     applyTagBadgesToAllTabs().catch(console.error);
   }
+  if (changes.todos || changes.settings) {
+    checkOverdueTodos().catch(console.error);
+  }
 });
+
+ensureTodoAlarm().catch(console.error);
 
 // ── Message Router ────────────────────────────────────────────────────
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -318,6 +415,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     ARCHIVE_TAG_GROUP: async () => {
       const { tagGroups } = await chrome.storage.local.get({ tagGroups: {} });
       const { tagGroupMeta } = await chrome.storage.local.get({ tagGroupMeta: {} });
+      const { tagGroupIcons } = await chrome.storage.local.get({ tagGroupIcons: {} });
+      const { taggedTabs } = await chrome.storage.local.get({ taggedTabs: {} });
       const { archivedGroups } = await chrome.storage.local.get({ archivedGroups: [] });
       const { tagOrder } = await chrome.storage.local.get({ tagOrder: [] });
       const tagName = message.tagName;
@@ -330,8 +429,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       });
       delete tagGroups[tagName];
       delete tagGroupMeta[tagName];
+      delete tagGroupIcons[tagName];
+      for (const [url, tag] of Object.entries(taggedTabs)) {
+        if (tag === tagName) delete taggedTabs[url];
+      }
       const newOrder = tagOrder.filter(t => t !== tagName);
-      await chrome.storage.local.set({ tagGroups, tagGroupMeta, archivedGroups, tagOrder: newOrder });
+      await chrome.storage.local.set({ tagGroups, tagGroupMeta, tagGroupIcons, taggedTabs, archivedGroups, tagOrder: newOrder });
       const knownTags = Object.keys(tagGroups).filter(t => t !== 'Other').sort();
       await chrome.storage.local.set({ knownTags });
       return { ok: true };

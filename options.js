@@ -18,7 +18,9 @@ const SETTINGS_DEFAULTS = {
   tabAgingEnabled: true,
   tabAgingDays: 3,
   multiTabScope: 'current_window',
-  popupMode: 'sidebar'
+  popupMode: 'sidebar',
+  todoColumnEnabled: true,
+  todoNotificationsEnabled: true
 };
 
 const MAX_STATES = 5;
@@ -47,6 +49,8 @@ const agingFieldsEl = document.getElementById('aging-fields');
 // Elements — Dashboard
 const showDuplicateBadgesEl = document.getElementById('showDuplicateBadges');
 const cardPreviewCountEl = document.getElementById('cardPreviewCount');
+const todoColumnEnabledEl = document.getElementById('todoColumnEnabled');
+const todoNotificationsEnabledEl = document.getElementById('todoNotificationsEnabled');
 
 // Elements — Notifications
 const toastDurationEl = document.getElementById('toastDuration');
@@ -170,6 +174,8 @@ async function load() {
   // Dashboard
   showDuplicateBadgesEl.checked = s.showDuplicateBadges;
   cardPreviewCountEl.value = s.cardPreviewCount;
+  todoColumnEnabledEl.checked = s.todoColumnEnabled !== false;
+  todoNotificationsEnabledEl.checked = s.todoNotificationsEnabled !== false;
 
   // Notifications
   toastDurationEl.value = s.toastDurationMs / 1000;
@@ -253,7 +259,9 @@ saveBtnEl.addEventListener('click', async () => {
     tabAgingEnabled: tabAgingEnabledEl.checked,
     tabAgingDays: agingDays,
     multiTabScope: multiTabScopeEl.value,
-    popupMode: currentPopupMode
+    popupMode: currentPopupMode,
+    todoColumnEnabled: todoColumnEnabledEl.checked,
+    todoNotificationsEnabled: todoNotificationsEnabledEl.checked
   };
 
   await chrome.runtime.sendMessage({ type: 'SAVE_SETTINGS', settings });

@@ -442,7 +442,7 @@ async function doSaveSingle(groupName) {
     saveBtnEl.classList.add('saved');
     setTimeout(function () { saveBtnEl.classList.remove('saved'); }, 1200);
     lastSelectedGroup = groupName;
-    loadData();
+    await loadData();
   } catch (e) {
     setStatus('Failed: ' + (e.message || String(e)), true);
   }
@@ -508,7 +508,7 @@ async function doSaveMulti(groupName) {
     saveBtnEl.classList.add('saved');
     setTimeout(function () { saveBtnEl.classList.remove('saved'); }, 1200);
     lastSelectedGroup = groupName;
-    loadData();
+    await loadData();
   } catch (e) {
     setStatus('Failed: ' + (e.message || String(e)), true);
   }

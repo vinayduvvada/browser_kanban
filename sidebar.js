@@ -442,7 +442,7 @@ async function doSaveSingle(groupName) {
     saveBtnEl.classList.add('saved');
     setTimeout(function () { saveBtnEl.classList.remove('saved'); }, 1200);
     lastSelectedGroup = groupName;
-    loadData();
+    await loadData();
   } catch (e) {
     setStatus('Failed: ' + (e.message || String(e)), true);
   }
@@ -508,7 +508,7 @@ async function doSaveMulti(groupName) {
     saveBtnEl.classList.add('saved');
     setTimeout(function () { saveBtnEl.classList.remove('saved'); }, 1200);
     lastSelectedGroup = groupName;
-    loadData();
+    await loadData();
   } catch (e) {
     setStatus('Failed: ' + (e.message || String(e)), true);
   }
@@ -576,6 +576,41 @@ document.addEventListener('keydown', function (e) {
 // Navigation — open dashboard in a new tab
 dashboardBtnEl.addEventListener('click', function () {
   chrome.tabs.create({ url: chrome.runtime.getURL('dashboard.html') });
+});
+
+// Auto-hide the side panel whenever the dashboard is the active tab in this window
+var DASHBOARD_URL = chrome.runtime.getURL('dashboard.html');
+var sidePanelWindowId = null;
+
+function isDashboardUrl(url) {
+  return !!url && url.indexOf(DASHBOARD_URL) === 0;
+}
+
+function hideIfDashboard(tab) {
+  if (!tab || !tab.active) return;
+  if (sidePanelWindowId !== null && tab.windowId !== sidePanelWindowId) return;
+  if (isDashboardUrl(tab.url) || isDashboardUrl(tab.pendingUrl)) window.close();
+}
+
+chrome.windows.getCurrent(function (win) {
+  sidePanelWindowId = win ? win.id : null;
+  chrome.tabs.query({ active: true, windowId: sidePanelWindowId }, function (tabs) {
+    hideIfDashboard(tabs && tabs[0]);
+  });
+});
+
+chrome.tabs.onActivated.addListener(function (info) {
+  if (sidePanelWindowId !== null && info.windowId !== sidePanelWindowId) return;
+  chrome.tabs.get(info.tabId, function (tab) {
+    if (chrome.runtime.lastError) return;
+    hideIfDashboard(tab);
+  });
+});
+
+chrome.tabs.onCreated.addListener(hideIfDashboard);
+
+chrome.tabs.onUpdated.addListener(function (tabId, changeInfo, tab) {
+  if (changeInfo.url || changeInfo.status === 'loading') hideIfDashboard(tab);
 });
 
 // Show / hide new-group input when the select changes
