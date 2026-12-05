@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Browser Kanban – Visual Tab Manager",
   "short_name": "Browser Kanban",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Organize open Chrome tabs on a visual board. Drag tabs into project groups, save sessions, and find what you need faster.",
   "permissions": [
     "tabs",

@@ -36,6 +36,11 @@ var todoAddOptionsOpen = false;
 var TODO_COLOR = '#8b5cf6';
 var DEFAULT_TAG = 'Other', windowsCollapsed = false;
 var TAB_LIMIT_WARN = 30;
+// Domains the user dismissed in Smart Group Suggestions (persisted in chrome.storage.local under `dismissedGroupSuggestions`).
+var dismissedGroupSuggestions = [];
+// Quick Switcher state (current result list + highlighted row).
+var quickSwitcherSelected = 0;
+var quickSwitcherResults = [];
 var currentSettings = {
   trashRetentionDays: 15,
   showDuplicateBadges: true,
@@ -99,8 +104,9 @@ async function loadData() {
   // Load group notes
   var notesResp = await sendMsg({ type: 'GET_GROUP_NOTES' });
   if (notesResp && notesResp.ok) groupNotes = notesResp.groupNotes || {};
-  var stored = await chrome.storage.local.get({ trashedGroups: [], todos: [] });
+  var stored = await chrome.storage.local.get({ trashedGroups: [], todos: [], dismissedGroupSuggestions: [] });
   trashedGroups = stored.trashedGroups || [];
+  dismissedGroupSuggestions = stored.dismissedGroupSuggestions || [];
   todos = normalizeTodos(stored.todos);
   var now = Date.now(), cutoff = currentSettings.trashRetentionDays * 86400000, before = trashedGroups.length;
   trashedGroups = trashedGroups.filter(function (i) { return (now - i.deletedAt) < cutoff; });
@@ -229,7 +235,7 @@ function detectDuplicates(tabs) {
 
 function renderTabItem(tab, dupMap) {
   var fav = tab.favIconUrl
-    ? '<img class="tab-favicon" src="' + escapeHtml(tab.favIconUrl) + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><span class="tab-favicon-placeholder" style="display:none">' + ICONS.globe + '</span>'
+    ? '<img class="tab-favicon" src="' + escapeHtml(tab.favIconUrl) + '"><span class="tab-favicon-placeholder" style="display:none">' + ICONS.globe + '</span>'
     : '<span class="tab-favicon-placeholder">' + ICONS.globe + '</span>';
   var tags = getTabTags(tab.url);
   var tagHtml = tags.map(function (t) { return '<span class="tab-tag-indicator">' + escapeHtml(t) + '</span>'; }).join(' ');
@@ -242,6 +248,17 @@ function renderTabItem(tab, dupMap) {
     '<input type="checkbox" class="tab-cb" data-url="' + escapeHtml(tab.url) + '" data-title="' + escapeHtml(tab.title) + '" data-favicon="' + escapeHtml(tab.favIconUrl || '') + '">' +
     '<span class="drag-handle">' + ICONS.grip + '</span>' + fav +
     '<div class="tab-info"><div class="tab-title">' + escapeHtml(tab.title) + '</div><div class="tab-url">' + escapeHtml(tab.url) + '</div></div>' + ageHtml + dupHtml + tagHtml + '</div>';
+}
+
+// Favicon fallback: when a favicon image fails to load, hide it and show the globe placeholder next to it where one exists. Inline onerror attributes cannot be used here: the extension content security policy blocks inline event handlers, so this is registered once on document in the capture phase (img error events do not bubble).
+function onFaviconError(event) {
+  var img = event.target;
+  if (!img || img.tagName !== 'IMG') return;
+  img.style.display = 'none';
+  var next = img.nextElementSibling;
+  if (next && (next.classList.contains('tab-favicon-placeholder') || next.classList.contains('qs-favicon-fallback'))) {
+    next.style.display = 'flex';
+  }
 }
 
 function updateStats() {
@@ -340,7 +357,7 @@ function renderGroupCard(name) {
     ? '<div class="group-card-overlimit" title="Large group — consider splitting or archiving">⚠ ' + tabs.length + ' tabs</div>'
     : '';
   var chips = preview.map(function (t) {
-    var f = t.favIconUrl ? '<img src="' + escapeHtml(t.favIconUrl) + '" onerror="this.style.display=\'none\'">' : '';
+    var f = t.favIconUrl ? '<img src="' + escapeHtml(t.favIconUrl) + '">' : '';
     return '<span class="group-tab-chip">' + f + escapeHtml(t.title || t.url) + '</span>';
   }).join('');
   var moreHtml = more > 0 ? '<div class="group-card-more" data-group="' + escapeHtml(name) + '">+ ' + more + ' more</div>' : '';
@@ -425,12 +442,13 @@ function renderKanbanBoard() {
   // Re-apply kanban search if active
   var ks = document.getElementById('kanban-search');
   if (ks && ks.value.trim()) filterKanbanBoard(ks.value.trim());
+  // Refresh Smart Group Suggestions (pure re-render of #suggested-groups)
+  renderSuggestedGroups();
 }
 
 function attachAllBoardListeners() {
   // ── Column drag-and-drop reordering ──────────────────────────────
-  // Strategy: grip handle mousedown makes the column draggable;
-  // mouseup/dragend removes it so cards/tabs inside can drag freely.
+  // Strategy: grip handle mousedown makes the column draggable; mouseup/dragend removes it so cards/tabs inside can drag freely.
   var draggedColStateId = null;
 
   document.querySelectorAll('.col-drag-handle').forEach(function (grip) {
@@ -446,8 +464,7 @@ function attachAllBoardListeners() {
     });
 
     col.addEventListener('dragstart', function (e) {
-      // Only intercept when this column element itself is the drag source
-      // (bubbled dragstart from child cards/tabs should pass through untouched)
+      // Only intercept when this column element itself is the drag source (bubbled dragstart from child cards/tabs should pass through untouched)
       if (e.target !== col) return;
       if (col.getAttribute('draggable') !== 'true') {
         e.preventDefault();
@@ -573,8 +590,7 @@ function attachAllBoardListeners() {
     });
   });
 
-  // Card actions: rename, open all, archive, delete
-  // Note edit button
+  // Card actions: rename, open all, archive, delete Note edit button
   document.querySelectorAll('.gc-note').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -774,7 +790,7 @@ function openGroupModal(groupName) {
   var tabs = tagGroups[groupName] || [], color = getGroupColor(groupName);
   var root = document.getElementById('modal-root');
   var tabsHtml = tabs.map(function (tab, idx) {
-    var fav = tab.favIconUrl ? '<img src="' + escapeHtml(tab.favIconUrl) + '" onerror="this.style.display=\'none\'">' : '<span style="width:16px;height:16px;display:inline-block"></span>';
+    var fav = tab.favIconUrl ? '<img src="' + escapeHtml(tab.favIconUrl) + '">' : '<span style="width:16px;height:16px;display:inline-block"></span>';
     return '<div class="modal-tab">' + fav + '<div class="tab-info"><div class="tab-title">' + escapeHtml(tab.title) + '</div><div class="tab-url">' + escapeHtml(tab.url) + '</div></div>' +
       '<div class="modal-tab-btns"><button data-url="' + escapeHtml(tab.url) + '" title="Open">' + ICONS.externalLink + '</button>' +
       '<button class="rm" data-group="' + escapeHtml(groupName) + '" data-index="' + idx + '" title="Remove">' + ICONS.xSm + '</button></div></div>';
@@ -930,12 +946,7 @@ function populateBulkGroupSelect() {
   }
 }
 
-/**
- * Opens a modal to pick or create a group, then adds tabsToAdd to it.
- * Used by the "+ Group" window-header button and tab-drop-on-column.
- * @param {Array} tabsToAdd - [{url, title, favIconUrl}]
- * @param {string} [preferredStateId] - When set, new groups are placed in this column state.
- */
+// Opens a modal to pick or create a group, then adds tabsToAdd to it. Used by the "+ Group" window-header button and tab-drop-on-column. @param {Array} tabsToAdd - [{url, title, favIconUrl}] @param {string} [preferredStateId] - When set, new groups are placed in this column state.
 function openAddToGroupPicker(tabsToAdd, preferredStateId) {
   closeGroupModal();
   var root = document.getElementById('modal-root');
@@ -947,7 +958,7 @@ function openAddToGroupPicker(tabsToAdd, preferredStateId) {
     : '<option value="__new__">＋ Create your first group…</option>';
   var previewHtml = tabsToAdd.slice(0, 5).map(function (t) {
     return '<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--border-light)">' +
-      (t.favIconUrl ? '<img src="' + escapeHtml(t.favIconUrl) + '" width="12" height="12" style="border-radius:2px;flex-shrink:0" onerror="this.style.display=\'none\'">' : '') +
+      (t.favIconUrl ? '<img src="' + escapeHtml(t.favIconUrl) + '" width="12" height="12" style="border-radius:2px;flex-shrink:0">' : '') +
       '<span style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(t.title || t.url) + '</span></div>';
   }).join('') + (tabsToAdd.length > 5 ? '<div style="font-size:11px;color:var(--text-muted);padding:4px 0">…and ' + (tabsToAdd.length - 5) + ' more</div>' : '');
 
@@ -986,13 +997,7 @@ function openAddToGroupPicker(tabsToAdd, preferredStateId) {
   newInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('picker-add').click(); });
 }
 
-/**
- * Adds an array of tab objects to a group, creating the group if needed.
- * Skips duplicate URLs and reports result via toast.
- * @param {Array} tabsToAdd - [{url, title, favIconUrl}]
- * @param {string} groupName
- * @param {string} [preferredStateId] - Column state for newly created groups.
- */
+// Adds an array of tab objects to a group, creating the group if needed. Skips duplicate URLs and reports result via toast. @param {Array} tabsToAdd - [{url, title, favIconUrl}] @param {string} groupName @param {string} [preferredStateId] - Column state for newly created groups.
 function doAddTabsToGroup(tabsToAdd, groupName, preferredStateId) {
   if (!tagGroups[groupName]) {
     tagGroups[groupName] = [];
@@ -1501,6 +1506,116 @@ function showToast(msg, isError) {
   showToast._timer = setTimeout(function () { toast.className = 'toast'; }, currentSettings.toastDurationMs || 2800);
 }
 
+// ── Quick Switcher ────────────────────────────────────────────
+// Fuzzy tab search over openTabs (see tab_search.js). Enter switches to the highlighted tab; Esc or a backdrop click closes. Works with an empty tab list and with no matches (shows an empty state, never crashes).
+function getQuickSwitcherWindowLabel(windowId) {
+  var order = [], seen = {};
+  openTabs.forEach(function (t) {
+    if (!seen[t.windowId]) { seen[t.windowId] = true; order.push(t.windowId); }
+  });
+  var idx = order.indexOf(windowId);
+  return idx === -1 ? '' : 'Window ' + (idx + 1);
+}
+
+function openQuickSwitcher() {
+  var overlay = document.getElementById('quick-switcher');
+  var input = document.getElementById('quick-switcher-input');
+  if (!overlay || !input) return;
+  overlay.style.display = '';
+  input.value = '';
+  renderQuickSwitcherList('');
+  input.focus();
+}
+
+function closeQuickSwitcher() {
+  var overlay = document.getElementById('quick-switcher');
+  if (overlay) overlay.style.display = 'none';
+}
+
+function renderQuickSwitcherList(query, keepSelection) {
+  var list = document.getElementById('quick-switcher-list');
+  if (!list) return;
+  var results = (typeof searchTabs === 'function')
+    ? searchTabs(query, openTabs, 8)
+    : openTabs.filter(function (t) {
+        var q = String(query || '').toLowerCase();
+        return !q || t.title.toLowerCase().indexOf(q) !== -1 || t.url.toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 8);
+  quickSwitcherResults = results;
+  if (!keepSelection) quickSwitcherSelected = 0;
+  if (quickSwitcherSelected >= results.length) quickSwitcherSelected = Math.max(0, results.length - 1);
+  if (!openTabs.length) {
+    list.innerHTML = '<div class="quick-switcher-empty">No open tabs</div>';
+    return;
+  }
+  if (!results.length) {
+    list.innerHTML = '<div class="quick-switcher-empty">No tabs match &ldquo;' + escapeHtml(query) + '&rdquo;</div>';
+    return;
+  }
+  var dupMap = detectDuplicates(openTabs);
+  list.innerHTML = results.map(function (tab, idx) {
+    var fav = tab.favIconUrl
+      ? '<img src="' + escapeHtml(tab.favIconUrl) + '"><span class="qs-favicon-fallback" style="display:none">' + ICONS.globe + '</span>'
+      : '<span class="qs-favicon-fallback">' + ICONS.globe + '</span>';
+    var domain = '';
+    try { domain = new URL(tab.url).hostname.replace(/^www\./, ''); } catch (_) { domain = tab.url; }
+    var dupHtml = (currentSettings.showDuplicateBadges && dupMap && dupMap[tab.url] > 1)
+      ? ' <span class="dup-badge" title="Duplicate tab">DUP</span>' : '';
+    return '<div class="quick-switcher-row' + (idx === quickSwitcherSelected ? ' quick-switcher-row-selected' : '') + '" data-index="' + idx + '">' +
+      fav + '<div class="qs-info"><div class="qs-title">' + escapeHtml(tab.title || tab.url) + '</div>' +
+      '<div class="qs-meta">' + escapeHtml(domain) + ' · ' + escapeHtml(getQuickSwitcherWindowLabel(tab.windowId)) + '</div></div>' + dupHtml + '</div>';
+  }).join('');
+  list.querySelectorAll('.quick-switcher-row').forEach(function (row) {
+    row.addEventListener('click', function () { activateQuickSwitcherTab(quickSwitcherResults[parseInt(row.dataset.index, 10)]); });
+    row.addEventListener('mousemove', function () {
+      var idx = parseInt(row.dataset.index, 10);
+      if (idx !== quickSwitcherSelected) { quickSwitcherSelected = idx; renderQuickSwitcherList(document.getElementById('quick-switcher-input').value, true); }
+    });
+  });
+}
+
+function activateQuickSwitcherTab(tab) {
+  if (!tab) return;
+  closeQuickSwitcher();
+  chrome.tabs.update(tab.id, { active: true });
+  if (tab.windowId != null) chrome.windows.update(tab.windowId, { focused: true });
+}
+
+// ── Smart Group Suggestions ────────────────────────────────────
+// One chip per domain with >= 3 ungrouped open tabs (see group_suggestions.js). Never creates a group on its own: "Create group" is one explicit click; "Dismiss" hides that domain until the user clears the stored `dismissedGroupSuggestions` list (no UI for that yet).
+function renderSuggestedGroups() {
+  var container = document.getElementById('suggested-groups');
+  if (!container) return;
+  var suggestions = (typeof suggestGroupsByDomain === 'function')
+    ? suggestGroupsByDomain(openTabs, tagGroups, { minTabs: 3, dismissed: dismissedGroupSuggestions, limit: 5 })
+    : [];
+  if (!suggestions.length) { container.style.display = 'none'; container.innerHTML = ''; return; }
+  container.style.display = '';
+  container.innerHTML = suggestions.map(function (s, idx) {
+    return '<div class="suggestion-chip" data-domain="' + escapeHtml(s.domain) + '">' +
+      '<span class="suggestion-label">💡 <strong>' + escapeHtml(s.name) + '</strong> <span>' + escapeHtml(s.domain) + ' — ' + s.count + ' tabs</span></span>' +
+      '<button class="suggestion-create" data-index="' + idx + '">Create group</button>' +
+      '<button class="suggestion-dismiss" data-domain="' + escapeHtml(s.domain) + '" title="Dismiss this suggestion">✕</button></div>';
+  }).join('');
+  container.querySelectorAll('.suggestion-create').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var s = suggestions[parseInt(btn.dataset.index, 10)];
+      if (!s) return;
+      // doAddTabsToGroup re-renders the board, which re-renders suggestions, so the chip disappears once its tabs are grouped.
+      doAddTabsToGroup(s.tabs, s.name);
+    });
+  });
+  container.querySelectorAll('.suggestion-dismiss').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var domain = btn.dataset.domain;
+      if (dismissedGroupSuggestions.indexOf(domain) === -1) dismissedGroupSuggestions.push(domain);
+      chrome.storage.local.set({ dismissedGroupSuggestions: dismissedGroupSuggestions }).then(function () {
+        renderSuggestedGroups();
+      });
+    });
+  });
+}
+
 // ── Live-refresh when storage changes externally (e.g. from popup) ────
 var _storageRefreshTimer = null;
 chrome.storage.onChanged.addListener(function (changes, area) {
@@ -1528,6 +1643,24 @@ chrome.storage.onChanged.addListener(function (changes, area) {
   }
 });
 
+// ── Live-refresh when tabs open, close or navigate ────────────────────
+// The suggestion chip has to appear as soon as a third tab on one domain opens, with no manual refresh: tab opens used to update only the tab list, while suggestions were recomputed only when the board re-rendered.
+var _tabRefreshTimer = null;
+function scheduleTabRefresh() {
+  clearTimeout(_tabRefreshTimer);
+  _tabRefreshTimer = setTimeout(function () {
+    loadOpenTabs().then(function () {
+      renderTabList(document.getElementById('tab-filter').value.trim());
+      renderSuggestedGroups();
+    }).catch(console.error);
+  }, 300);
+}
+chrome.tabs.onCreated.addListener(scheduleTabRefresh);
+chrome.tabs.onRemoved.addListener(scheduleTabRefresh);
+chrome.tabs.onUpdated.addListener(function (tabId, changeInfo) {
+  if (changeInfo.url || changeInfo.status === 'complete') scheduleTabRefresh();
+});
+
 // ── Init ──────────────────────────────────────────────────────────────
 function initialRender() {
   return Promise.all([loadOpenTabs(), loadData()]).then(function () {
@@ -1537,6 +1670,8 @@ function initialRender() {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+  // Failed favicon images are handled by onFaviconError above.
+  document.addEventListener('error', onFaviconError, true);
   initialRender().then(function () {
     // If service worker was dormant, tabs/board may be empty — retry once
     if (!openTabs.length || !kanbanStates.length) {
@@ -1552,7 +1687,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   document.getElementById('tab-filter').addEventListener('input', function (e) { renderTabList(e.target.value.trim()); });
-  document.getElementById('refresh-btn').addEventListener('click', function () { loadOpenTabs().then(function () { renderTabList(document.getElementById('tab-filter').value.trim()); showToast('Refreshed.'); }); });
+  document.getElementById('refresh-btn').addEventListener('click', function () { loadOpenTabs().then(function () { renderTabList(document.getElementById('tab-filter').value.trim()); renderSuggestedGroups(); showToast('Refreshed.'); }); });
   document.getElementById('add-tag-btn').addEventListener('click', createNewGroup);
   document.getElementById('new-tag-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') createNewGroup(); });
   document.getElementById('settings-btn').addEventListener('click', function () { window.location.href = 'options.html'; });
@@ -1571,6 +1706,7 @@ document.addEventListener('DOMContentLoaded', function () {
         setTimeout(function () {
           loadOpenTabs().then(function () {
             renderTabList(document.getElementById('tab-filter').value.trim());
+            renderSuggestedGroups();
           });
         }, 500);
       } else {
@@ -1581,6 +1717,27 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Kanban search
   document.getElementById('kanban-search').addEventListener('input', function (e) { filterKanbanBoard(e.target.value.trim()); });
+
+  // Quick Switcher (Ctrl/Cmd+K)
+  document.getElementById('quick-switcher-btn').addEventListener('click', openQuickSwitcher);
+  document.getElementById('quick-switcher').addEventListener('click', function (e) { if (e.target === this) closeQuickSwitcher(); });
+  var qsInput = document.getElementById('quick-switcher-input');
+  qsInput.addEventListener('input', function () { renderQuickSwitcherList(qsInput.value); });
+  qsInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (quickSwitcherResults.length) { quickSwitcherSelected = (quickSwitcherSelected + 1) % quickSwitcherResults.length; renderQuickSwitcherList(qsInput.value, true); }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (quickSwitcherResults.length) { quickSwitcherSelected = (quickSwitcherSelected - 1 + quickSwitcherResults.length) % quickSwitcherResults.length; renderQuickSwitcherList(qsInput.value, true); }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      activateQuickSwitcherTab(quickSwitcherResults[quickSwitcherSelected]);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeQuickSwitcher();
+    }
+  });
 
   // Keep To-Do due/overdue indicators current (skip while inline editing)
   setInterval(function () {
@@ -1646,6 +1803,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Keyboard shortcuts
   document.addEventListener('keydown', function (e) {
+    // Ctrl/Cmd+K opens the Quick Switcher from anywhere on the dashboard, including while typing in a filter input.
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      openQuickSwitcher();
+      return;
+    }
     // Skip if user is typing in an input
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (e.key === 'n' || e.key === 'N') {
@@ -1659,7 +1822,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } else if (e.key === 'r' || e.key === 'R') {
       // Refresh tabs
       e.preventDefault();
-      loadOpenTabs().then(function () { renderTabList(document.getElementById('tab-filter').value.trim()); showToast('Refreshed.'); });
+      loadOpenTabs().then(function () { renderTabList(document.getElementById('tab-filter').value.trim()); renderSuggestedGroups(); showToast('Refreshed.'); });
     } else if (e.key === 't' || e.key === 'T') {
       // Cycle theme
       e.preventDefault();
@@ -1669,6 +1832,9 @@ document.addEventListener('DOMContentLoaded', function () {
       // Close any open swatch popover
       var pop = document.querySelector('.color-swatch-popover');
       if (pop) { pop.remove(); return; }
+      // Close the Quick Switcher if it is open
+      var qs = document.getElementById('quick-switcher');
+      if (qs && qs.style.display !== 'none') { closeQuickSwitcher(); return; }
     }
   });
 });
