@@ -337,6 +337,13 @@ function getTodoProgress(item) {
   return { done: children.filter(function (c) { return c.done; }).length, total: children.length };
 }
 
+// True when a top-level todo belongs in the given status view: all, open, or done.
+function todoMatchesStatusFilter(item, filter) {
+  if (filter === 'open') return !item.done;
+  if (filter === 'done') return !!item.done;
+  return true;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     TODO_MAX_CHILDREN: TODO_MAX_CHILDREN,
@@ -365,6 +372,7 @@ if (typeof module !== 'undefined' && module.exports) {
     updateTodoText: updateTodoText,
     deleteTodo: deleteTodo,
     clearCompletedTodos: clearCompletedTodos,
-    getTodoProgress: getTodoProgress
+    getTodoProgress: getTodoProgress,
+    todoMatchesStatusFilter: todoMatchesStatusFilter
   };
 }

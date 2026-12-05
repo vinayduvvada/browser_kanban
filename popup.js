@@ -51,11 +51,7 @@ function setStatus(text, isError) {
   statusEl.className = 'status' + (isError ? ' error' : '');
 }
 
-function escapeHtml(str) {
-  var d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-}
+function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
 function getGroupColor(name) {
   var m = tagGroupMeta[name];

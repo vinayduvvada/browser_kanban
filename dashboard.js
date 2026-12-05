@@ -22,16 +22,18 @@ var ICONS = {
   download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
   plus: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
   calendar: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
-  tag: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>'
+  tag: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
+  check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  help: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
 };
 
-function escapeHtml(str) { var d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML; }
+function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
 // ── State ─────────────────────────────────────────────────────────────
 var openTabs = [], tagGroups = {}, tagGroupMeta = {}, knownTags = [], trashedGroups = [], kanbanStates = [];
 var isSelectMode = false;
 var tabLastVisited = {}, groupNotes = {};
-var todos = [], todoEditing = null, todoAddingChildFor = null, todoRendering = false, todoTagFilter = '';
+var todos = [], todoEditing = null, todoAddingChildFor = null, todoRendering = false, todoTagFilter = '', todoStatusFilter = 'all';
 var todoAddOptionsOpen = false;
 var TODO_COLOR = '#8b5cf6';
 var DEFAULT_TAG = 'Other', windowsCollapsed = false;
@@ -1180,26 +1182,41 @@ function renderTodoColumnHtml() {
   var openCount = todos.filter(function (t) { return !t.done; }).length;
   var overdueCount = getOverdueTodos(todos, Date.now()).length;
   var hasDone = todos.some(function (t) { return t.done || t.children.some(function (c) { return c.done; }); });
-  var visible = todos.filter(todoMatchesTagFilter);
-  var listHtml = visible.length
-    ? visible.map(renderTodoItem).join('')
-    : todos.length
-      ? '<div class="kanban-col-empty"><div class="kanban-col-empty-title">No todos tagged #' + escapeHtml(todoTagFilter) + '</div></div>'
-      : '<div class="kanban-col-empty"><div class="kanban-col-empty-title">No todos yet</div><div class="kanban-col-empty-hint">Type above and press Enter to add one</div></div>';
+  var totalCount = todos.length;
+  var doneCount = todos.filter(function (t) { return t.done; }).length;
+  var progressPct = totalCount ? Math.round(doneCount / totalCount * 100) : 0;
+  var visible = todos.filter(todoMatchesTagFilter).filter(function (t) { return todoMatchesStatusFilter(t, todoStatusFilter); });
+  var listHtml;
+  if (visible.length) listHtml = visible.map(renderTodoItem).join('');
+  else if (!todos.length) listHtml = '<div class="kanban-col-empty"><div class="kanban-col-empty-title">No todos yet</div><div class="kanban-col-empty-hint">Type above and press Enter to add one</div></div>';
+  else if (todoTagFilter) listHtml = '<div class="kanban-col-empty"><div class="kanban-col-empty-title">No todos tagged #' + escapeHtml(todoTagFilter) + '</div></div>';
+  else if (todoStatusFilter === 'done') listHtml = '<div class="kanban-col-empty"><div class="kanban-col-empty-title">No completed todos yet</div><div class="kanban-col-empty-hint">Check off a todo to see it here</div></div>';
+  else if (todoStatusFilter === 'open') listHtml = '<div class="kanban-col-empty"><div class="kanban-col-empty-title">All done — nice work</div><div class="kanban-col-empty-hint">Switch to All to see completed todos</div></div>';
+  else listHtml = '<div class="kanban-col-empty"><div class="kanban-col-empty-title">No todos yet</div><div class="kanban-col-empty-hint">Type above and press Enter to add one</div></div>';
   var filterHtml = todoTagFilter
     ? '<div class="todo-filter-bar">' + ICONS.tag + ' Filtered by <strong>#' + escapeHtml(todoTagFilter) + '</strong><button class="todo-filter-clear" title="Clear tag filter">' + ICONS.xSm + '</button></div>'
     : '';
+  var statusFilterHtml = '<div class="todo-status-filter" role="group" aria-label="Filter todos by status">' +
+    ['all', 'open', 'done'].map(function (f) {
+      return '<button class="todo-status-filter-btn' + (todoStatusFilter === f ? ' active' : '') + '" data-filter="' + f + '">' + f.charAt(0).toUpperCase() + f.slice(1) + '</button>';
+    }).join('') + '</div>';
   return '<div class="kanban-column todo-column" id="todo-column">' +
-    '<div class="kanban-col-header">' +
-    '<div class="kanban-col-color" style="background:' + TODO_COLOR + '"></div>' +
+    '<div class="kanban-col-header todo-col-header">' +
+    '<span class="todo-col-icon" title="To-Do list">' + ICONS.check + '</span>' +
     '<span class="kanban-col-name">To-Do</span>' +
+    '<span class="todo-col-sub">Tasks</span>' +
     (overdueCount ? '<span class="todo-overdue-count" title="Overdue todos">' + overdueCount + ' overdue</span>' : '') +
     (hasDone ? '<button class="todo-clear-done" title="Remove completed todos">Clear done</button>' : '') +
-    '<span class="kanban-col-count" title="Open todos">' + openCount + '</span>' +
+    '<span class="kanban-col-count" title="Open todos">' + openCount + ' open</span>' +
+    '</div>' +
+    '<div class="todo-progress" title="' + doneCount + ' of ' + totalCount + ' todos done">' +
+    '<div class="todo-progress-track"><div class="todo-progress-fill" style="width:' + progressPct + '%"></div></div>' +
+    '<span class="todo-progress-text">' + doneCount + ' of ' + totalCount + ' done</span>' +
     '</div>' +
     '<div class="todo-add-form">' +
       '<div class="todo-add-row">' +
-        '<input type="text" class="todo-add-input" id="todo-add-input" maxlength="' + TODO_MAX_TEXT_LENGTH + '" placeholder="Add a todo… (Enter)">' +
+        '<input type="text" class="todo-add-input" id="todo-add-input" maxlength="' + TODO_MAX_TEXT_LENGTH + '" placeholder="Add a todo…">' +
+        '<button class="todo-add-submit" title="Add todo">Add</button>' +
         '<button class="todo-add-options-toggle' + (todoAddOptionsOpen ? ' active' : '') + '" title="Tags &amp; complete-by (optional)">' + ICONS.calendar + '</button>' +
       '</div>' +
       '<div class="todo-add-options"' + (todoAddOptionsOpen ? '' : ' style="display:none"') + '>' +
@@ -1207,6 +1224,7 @@ function renderTodoColumnHtml() {
         '<input type="datetime-local" class="todo-add-input todo-add-extra" id="todo-add-due" title="Complete by (optional)">' +
       '</div>' +
     '</div>' +
+    statusFilterHtml +
     filterHtml +
     '<div class="kanban-col-body todo-list">' + listHtml + '</div></div>';
 }
@@ -1387,6 +1405,15 @@ function attachTodoListeners(col) {
   col.addEventListener('click', function (e) {
     var btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
+    if (btn.classList.contains('todo-add-submit')) {
+      submitNewTodo();
+      return;
+    }
+    if (btn.classList.contains('todo-status-filter-btn')) {
+      todoStatusFilter = btn.dataset.filter;
+      refreshTodoColumn();
+      return;
+    }
     if (btn.classList.contains('todo-add-options-toggle')) {
       todoAddOptionsOpen = !todoAddOptionsOpen;
       btn.classList.toggle('active', todoAddOptionsOpen);
@@ -1661,6 +1688,48 @@ chrome.tabs.onUpdated.addListener(function (tabId, changeInfo) {
   if (changeInfo.url || changeInfo.status === 'complete') scheduleTabRefresh();
 });
 
+// ── Help Tutorial (first run, replayable from the Help button) ─────────
+var TUTORIAL_STEPS = [
+  { icon: '👋', title: 'Welcome to Browser Kanban!', body: '<p>This quick tour walks you through the essentials so you can get started in under a minute.</p>' },
+  { icon: '📑', title: 'Open Tabs', body: '<p>Every open tab is listed in the panel on the left, grouped by window.</p><ul class="tutorial-tip-list"><li>Filter tabs with the search box</li><li>Drag a tab onto a group card to file it</li><li>Use Select to act on several tabs at once</li></ul>' },
+  { icon: '🗂️', title: 'Kanban Board', body: '<p>Groups live in workflow columns such as Backlog, In Progress and Review.</p><ul class="tutorial-tip-list"><li>Drag a card to another column to change its state</li><li>Drag a column header to reorder columns</li><li>Use Add Group or the search box up top to find a group</li></ul>' },
+  { icon: '⚡', title: 'Quick Switcher', body: '<p>Press <code>Ctrl/Cmd+K</code> anywhere on the dashboard to fuzzy-search open tabs by title, domain or URL. Use the arrow keys to move and <code>Enter</code> to switch to the tab.</p>' },
+  { icon: '💡', title: 'Smart Group Suggestions', body: '<p>When 3 or more ungrouped tabs share one domain, a chip appears above the board.</p><ul class="tutorial-tip-list"><li>Click Create group to file them in one click</li><li>Click the ✕ to dismiss that domain</li></ul>' },
+  { icon: '✅', title: 'To-Do Column & More', body: '<p>The first column is your to-do list: add tasks, break them into sub-todos, tag them, and set a complete-by date with reminders. Use the All / Open / Done filter to focus.</p><ul class="tutorial-tip-list"><li><strong>Import / Export</strong> — back up groups as JSON from the top bar</li><li><strong>Archive & Trash</strong> — restore groups you set aside or deleted</li><li><strong>Help</strong> — click the Help button anytime to replay this tour</li></ul>' }
+];
+
+var tutorialStep = 0;
+
+function renderTutorialStep() {
+  var step = TUTORIAL_STEPS[tutorialStep];
+  document.getElementById('tutorial-icon').textContent = step.icon;
+  document.getElementById('tutorial-title').textContent = step.title;
+  document.getElementById('tutorial-body').innerHTML = step.body;
+  document.getElementById('tutorial-dots').innerHTML = TUTORIAL_STEPS.map(function (_, i) {
+    var cls = i < tutorialStep ? 'tutorial-step-dot done' : i === tutorialStep ? 'tutorial-step-dot active' : 'tutorial-step-dot';
+    return '<div class="' + cls + '"></div>';
+  }).join('');
+  var isLast = tutorialStep === TUTORIAL_STEPS.length - 1;
+  var nextBtn = document.getElementById('tutorial-next');
+  nextBtn.innerHTML = isLast
+    ? 'Get Started <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
+    : 'Next <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+  var skipBtn = document.getElementById('tutorial-skip');
+  skipBtn.textContent = isLast ? '' : 'Skip tutorial';
+  skipBtn.style.visibility = isLast ? 'hidden' : 'visible';
+}
+
+function showTutorial() {
+  tutorialStep = 0;
+  renderTutorialStep();
+  document.getElementById('tutorial-overlay').classList.remove('hidden');
+}
+
+function closeTutorial() {
+  document.getElementById('tutorial-overlay').classList.add('hidden');
+  chrome.storage.local.set({ kanbanTutorialSeen: true });
+}
+
 // ── Init ──────────────────────────────────────────────────────────────
 function initialRender() {
   return Promise.all([loadOpenTabs(), loadData()]).then(function () {
@@ -1691,6 +1760,18 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('add-tag-btn').addEventListener('click', createNewGroup);
   document.getElementById('new-tag-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') createNewGroup(); });
   document.getElementById('settings-btn').addEventListener('click', function () { window.location.href = 'options.html'; });
+  document.getElementById('help-btn').addEventListener('click', showTutorial);
+  document.getElementById('tutorial-next').addEventListener('click', function () {
+    if (tutorialStep < TUTORIAL_STEPS.length - 1) { tutorialStep++; renderTutorialStep(); } else { closeTutorial(); }
+  });
+  document.getElementById('tutorial-skip').addEventListener('click', closeTutorial);
+  document.getElementById('tutorial-close').addEventListener('click', closeTutorial);
+  document.getElementById('tutorial-overlay').addEventListener('click', function (e) {
+    if (e.target === document.getElementById('tutorial-overlay')) closeTutorial();
+  });
+  chrome.storage.local.get({ kanbanTutorialSeen: false }, function (data) {
+    if (!data.kanbanTutorialSeen) showTutorial();
+  });
   document.getElementById('export-groups-btn').addEventListener('click', exportTagGroups);
   document.getElementById('import-groups-btn').addEventListener('click', importTagGroups);
   document.getElementById('trash-btn').addEventListener('click', function () { window.location.href = 'trash.html'; });

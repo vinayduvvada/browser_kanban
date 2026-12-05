@@ -31,6 +31,10 @@ Organize open Chrome tabs on a visual board. Drag tabs into project groups, save
 - **Overdue notifications**: A browser notification is shown once per due time when a todo or sub-todo becomes overdue and isn't done. More than 3 overdue items are combined into a single summary notification. Clicking a notification opens the dashboard.
 - **Inline editing**: Double-click a todo (or use the edit button) to rename it; `Enter` saves, `Escape` cancels.
 - **Clear done**: Remove all completed todos and sub-todos with one click.
+- **Distinct look**: The To-Do column stands apart from group columns with a purple tint, a colored top border, and a checkmark badge in the header, so it is easy to spot at a glance.
+- **Quick Add button**: A visible **Add** button next to the input (in addition to pressing Enter) so adding a todo never depends on knowing the shortcut.
+- **Progress bar**: The header shows a completion bar with a "N of M done" count that updates as todos are checked off.
+- **All / Open / Done filter**: A segmented filter under the add box to focus on open work, review completed todos, or see everything.
 
 ### UI/UX Enhancements
 - **Sidebar & Popup modes**: Choose whether the toolbar icon opens a **sidebar panel** or a **popup tab** — configurable in Settings.
@@ -43,6 +47,9 @@ Organize open Chrome tabs on a visual board. Drag tabs into project groups, save
 - **Stale Tab Cleanup**: Group cards show a broom button with the number of saved tabs idle beyond the aging threshold; one click removes them.
 - **Large Group Warning**: Groups with 30 or more tabs get a warning ring and a "⚠ N tabs" badge suggesting splitting or archiving.
 - **Kanban Search**: Filter groups across all Kanban columns by name using the search bar.
+- **Quick Switcher**: Press `Ctrl/Cmd+K` anywhere on the dashboard to fuzzy-search open tabs by title, domain, or URL, then press `Enter` to switch to the tab.
+- **Smart Group Suggestions**: When 3 or more ungrouped tabs share one domain, a chip appears above the board with a one-click **Create group** button (or dismiss, which is remembered).
+- **Help Tutorial**: A step-by-step first-run tour of the dashboard, replayable anytime from the **Help** button in the top bar.
 - **Group Pinning**: Pin important groups to keep them at the top of the board.
 - **Collapse/Expand All Windows**: Toggle all window groups open or closed with one click.
 - **Save Animation**: Visual feedback with green flash animation on successful save.
@@ -64,6 +71,7 @@ Organize open Chrome tabs on a visual board. Drag tabs into project groups, save
 | `N` | Focus new group input | Dashboard |
 | `/` | Focus tab filter search | Dashboard |
 | `R` | Refresh open tabs | Dashboard |
+| `Ctrl/Cmd + K` | Open the Quick Switcher to find and jump to a tab | Dashboard |
 | `T` | Cycle theme (Light → Dark → System) | Dashboard |
 | `Escape` | Close open color-swatch popover | Dashboard |
 | `Enter` | Add todo (in To-Do add, tags, or due field) | Dashboard |
@@ -224,6 +232,21 @@ npm test                             # unit, then integration
 ```
 
 ## 📊 Version History
+
+### v1.4.0 — Quick Switcher & Smart Group Suggestions
+
+#### New Features
+- **Quick Switcher**: Press `Ctrl/Cmd+K` anywhere on the dashboard to fuzzy-search open tabs by title, domain, or URL. Arrow keys move through results, `Enter` switches to the selected tab (and its window).
+- **Smart Group Suggestions**: When 3 or more ungrouped tabs share one domain, a chip appears above the board (e.g. "GitHub — github.com — 3 tabs"). One click creates the group; dismissing a domain is remembered and never auto-creates groups.
+- **Help Tutorial**: A step-by-step first-run tour covering open tabs, the board, the Quick Switcher, group suggestions, and the To-Do column. It shows once on first run and is replayable anytime from the **Help** button in the top bar.
+- **To-Do column redesign**: The column now stands apart from group columns with a purple tint, a colored top border, and a checkmark badge in the header. It also has a visible **Add** button, a completion progress bar with a "N of M done" count, and an **All / Open / Done** filter.
+
+#### Fixes
+- **Favicon errors violating the Content Security Policy**: Favicon `<img>` tags used inline `onerror` handlers, which Manifest V3 blocks, so every failed favicon logged a CSP violation and the globe fallback never showed. All inline handlers were removed in favor of one delegated error listener; a regression test scans every shipped file for inline handlers.
+- **Suggestion chips not appearing on new tabs**: Suggestions were only recomputed when the board re-rendered, so opening a third same-domain tab (or pressing Refresh / `R`) never showed the chip. Tab open/close/navigate events and refresh actions now re-render suggestions live.
+
+#### Internal
+- New shared pure-logic modules `tab_search.js` and `group_suggestions.js`, covered by `tests/unit/tabSearch.test.js` and `tests/unit/groupSuggestions.test.js`; regression tests for the CSP fix (`noInlineHandlers.test.js`) and live suggestion refresh (`suggestionRefresh.test.js`).
 
 ### v1.3.0 — To-Do Column & Overdue Notifications
 
