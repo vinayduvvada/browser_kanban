@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Browser Kanban – Visual Tab Manager & Tab Organizer",
   "short_name": "Browser Kanban",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Organize Chrome tabs on a Kanban board, find any tab in seconds with Ctrl+K, save sessions, and track to-dos.",
   "permissions": [
     "tabs",

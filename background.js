@@ -1,4 +1,5 @@
 importScripts('todo.js');
+importScripts('tab_suspend.js');
 
 // ── Constants ──────────────────────────────────────────────────────────
 const SETTINGS_DEFAULTS = {
@@ -26,6 +27,7 @@ const SETTINGS_DEFAULTS = {
   // Tab Aging
   tabAgingEnabled: true,
   tabAgingDays: 3,
+  autoSuspendEnabled: false,
   // Popup: Multiple Tabs scope
   multiTabScope: 'current_window',
   // Action click mode: 'sidebar' or 'popup'
@@ -37,6 +39,7 @@ const SETTINGS_DEFAULTS = {
 
 const ALARM_NAME = 'tab-session-auto-snapshot';
 const TODO_ALARM_NAME = 'todo-due-check';
+const SUSPEND_ALARM_NAME = 'tab-auto-suspend';
 const TODO_NOTIFICATION_PREFIX = 'todo-due:';
 const TODO_MAX_INDIVIDUAL_NOTIFICATIONS = 3;
 
@@ -198,9 +201,40 @@ async function autoSnapshot() {
   }
 }
 
+// ── Auto-Suspend ────────────────────────────────────────────────────
+// Discards tabs idle longer than the aging threshold to save memory. Off by default; the rules in tab_suspend.js decide what may be discarded.
+async function setupSuspendAlarm() {
+  const settings = await getSettings();
+  await chrome.alarms.clear(SUSPEND_ALARM_NAME);
+  if (settings.autoSuspendEnabled) {
+    chrome.alarms.create(SUSPEND_ALARM_NAME, { periodInMinutes: 30 });
+  }
+}
+
+let suspendRunning = false;
+
+async function suspendIdleTabs() {
+  if (suspendRunning) return;
+  suspendRunning = true;
+  try {
+    const settings = await getSettings();
+    if (!settings.autoSuspendEnabled || settings.tabAgingEnabled === false) return;
+    const tabs = await chrome.tabs.query({});
+    const { tabLastVisited } = await chrome.storage.local.get({ tabLastVisited: {} });
+    const thresholdMs = thresholdMsForDays(settings.tabAgingDays);
+    const targets = selectTabsToSuspend(tabs, tabLastVisited || {}, Date.now(), thresholdMs);
+    for (const tab of targets) {
+      try { await chrome.tabs.discard(tab.id); } catch (_) { /* tab closed or not discardable */ }
+    }
+  } finally {
+    suspendRunning = false;
+  }
+}
+
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM_NAME) autoSnapshot().catch(console.error);
   if (alarm.name === TODO_ALARM_NAME) checkOverdueTodos().catch(console.error);
+  if (alarm.name === SUSPEND_ALARM_NAME) suspendIdleTabs().catch(console.error);
 });
 
 // ── To-Do Due Notifications ───────────────────────────────────────────
@@ -299,12 +333,14 @@ chrome.runtime.onInstalled.addListener(async () => {
     await chrome.storage.local.set({ settings: { ...existing.settings, todoColumnEnabled: true } });
   }
   await setupAlarm();
+  await setupSuspendAlarm();
   await ensureTodoAlarm();
   await updateBadgeCount();
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   await setupAlarm();
+  await setupSuspendAlarm();
   await ensureTodoAlarm();
   await updateBadgeCount();
   await checkOverdueTodos();
@@ -314,6 +350,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes.settings) {
     setupAlarm().catch(console.error);
+    setupSuspendAlarm().catch(console.error);
     applyTagBadgesToAllTabs().catch(console.error);
     updateBadgeCount().catch(console.error);
     applySidePanelBehavior().catch(console.error);

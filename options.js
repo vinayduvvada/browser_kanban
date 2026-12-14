@@ -17,6 +17,7 @@ const SETTINGS_DEFAULTS = {
   toastDurationMs: 2800,
   tabAgingEnabled: true,
   tabAgingDays: 3,
+  autoSuspendEnabled: false,
   multiTabScope: 'current_window',
   popupMode: 'sidebar',
   todoColumnEnabled: true,
@@ -45,6 +46,7 @@ const showBadgeCountEl = document.getElementById('showBadgeCount');
 const tabAgingEnabledEl = document.getElementById('tabAgingEnabled');
 const tabAgingDaysEl = document.getElementById('tabAgingDays');
 const agingFieldsEl = document.getElementById('aging-fields');
+const autoSuspendEnabledEl = document.getElementById('autoSuspendEnabled');
 
 // Elements — Dashboard
 const showDuplicateBadgesEl = document.getElementById('showDuplicateBadges');
@@ -169,6 +171,7 @@ async function load() {
   // Tab Aging
   tabAgingEnabledEl.checked = s.tabAgingEnabled !== false;
   tabAgingDaysEl.value = s.tabAgingDays || 3;
+  autoSuspendEnabledEl.checked = s.autoSuspendEnabled === true;
   updateAgingFieldsVisibility();
 
   // Dashboard
@@ -258,6 +261,7 @@ saveBtnEl.addEventListener('click', async () => {
     toastDurationMs: Math.round(toastSec * 1000),
     tabAgingEnabled: tabAgingEnabledEl.checked,
     tabAgingDays: agingDays,
+    autoSuspendEnabled: autoSuspendEnabledEl.checked,
     multiTabScope: multiTabScopeEl.value,
     popupMode: currentPopupMode,
     todoColumnEnabled: todoColumnEnabledEl.checked,

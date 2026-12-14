@@ -624,3 +624,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 800);
   });
 });
+
+// Quick Switcher (Ctrl+K) in the popup: the same fuzzy tab search as the dashboard.
+if (typeof initTabSwitcher === 'function') initTabSwitcher();

@@ -465,6 +465,7 @@
       padding: 6px 0 2px;
     }
   </style>
+  <link rel="stylesheet" href="switcher.css">
 </head>
 <body>
   <div class="sidebar-header">
@@ -534,14 +535,28 @@
     </div>
   </div>
 
+  <div id="quick-switcher" class="quick-switcher-overlay" style="display:none">
+    <div class="quick-switcher-panel">
+      <input type="text" id="quick-switcher-input" class="quick-switcher-input" placeholder="Search open tabs…" autocomplete="off">
+      <div id="quick-switcher-list" class="quick-switcher-list"></div>
+      <div class="quick-switcher-hint">↑↓ to move, Enter to switch, Esc to close</div>
+    </div>
+  </div>
+
   <div class="sidebar-footer">
     <button class="footer-btn" id="dashboard-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
       Dashboard
     </button>
+    <button class="footer-btn" id="quick-switcher-btn" title="Quick switcher (Ctrl+K)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      Quick Switch <span class="kbd">⌘K</span>
+    </button>
   </div>
 
   <script src="theme.js"></script>
+  <script src="tab_search.js"></script>
+  <script src="switcher_ui.js"></script>
   <script src="sidebar.js"></script>
 </body>
 </html>

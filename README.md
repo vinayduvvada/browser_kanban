@@ -5,6 +5,9 @@ Organize open Chrome tabs on a visual board. Drag tabs into project groups, save
 ![Chrome Extension](https://img.shields.io/badge/Chrome-Extension-blue?logo=google-chrome)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-green)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
+![Chrome Web Store Version](https://img.shields.io/chrome-web-store/v/achgbkoodbkbbmjlmmhcmcnbnbokkepm)
+
+**7 users** on the Chrome Web Store · no ratings yet · v1.4.0, updated Dec 5, 2026 (checked Dec 8, 2026).
 
 ## ✨ Features
 
@@ -44,10 +47,11 @@ Organize open Chrome tabs on a visual board. Drag tabs into project groups, save
 - **Stats Dashboard**: Left panel shows live stats — total tabs, groups, windows, and duplicate count.
 - **Duplicate Tab Detection**: Duplicate tabs are highlighted with a yellow border and "DUP" badge. One-click bulk close of all duplicates.
 - **Tab Aging Indicators**: Tabs idle beyond a configurable threshold are marked warm → stale → ancient.
+- **Auto-Suspend Idle Tabs**: An opt-in memory saver in Settings (Tab Aging section). Tabs idle longer than the aging threshold are discarded every 30 minutes; discarded tabs reload when clicked. Pinned, audible, and active tabs are never suspended. Off by default.
 - **Stale Tab Cleanup**: Group cards show a broom button with the number of saved tabs idle beyond the aging threshold; one click removes them.
 - **Large Group Warning**: Groups with 30 or more tabs get a warning ring and a "⚠ N tabs" badge suggesting splitting or archiving.
 - **Kanban Search**: Filter groups across all Kanban columns by name using the search bar.
-- **Quick Switcher**: Press `Ctrl/Cmd+K` anywhere on the dashboard to fuzzy-search open tabs by title, domain, or URL, then press `Enter` to switch to the tab.
+- **Quick Switcher**: Press `Ctrl/Cmd+K` anywhere on the dashboard, sidebar, or popup to fuzzy-search open tabs by title, domain, or URL, then press `Enter` to switch to the tab.
 - **Smart Group Suggestions**: When 3 or more ungrouped tabs share one domain, a chip appears above the board with a one-click **Create group** button (or dismiss, which is remembered).
 - **Help Tutorial**: A step-by-step first-run tour of the dashboard, replayable anytime from the **Help** button in the top bar.
 - **Group Pinning**: Pin important groups to keep them at the top of the board.
@@ -72,12 +76,16 @@ Organize open Chrome tabs on a visual board. Drag tabs into project groups, save
 | `/` | Focus tab filter search | Dashboard |
 | `R` | Refresh open tabs | Dashboard |
 | `Ctrl/Cmd + K` | Open the Quick Switcher to find and jump to a tab | Dashboard |
+| `Ctrl/Cmd + K` | Open the Quick Switcher to find and jump to a tab | Popup / Sidebar |
 | `T` | Cycle theme (Light → Dark → System) | Dashboard |
 | `Escape` | Close open color-swatch popover | Dashboard |
 | `Enter` | Add todo (in To-Do add, tags, or due field) | Dashboard |
 | `Enter` / `Escape` | Save / cancel inline todo edit or todo details dialog | Dashboard |
 
 ## 🚀 Installation
+
+### From Chrome Web Store
+[Browser Kanban – Visual Tab Manager & Tab Organizer](https://chromewebstore.google.com/detail/browser-kanban-%E2%80%93-visual-t/achgbkoodbkbbmjlmmhcmcnbnbokkepm)
 
 ### Manual Installation (Developer Mode)
 
@@ -232,6 +240,15 @@ npm test                             # unit, then integration
 ```
 
 ## 📊 Version History
+
+### v1.5.0 — Quick Switcher Everywhere & Auto-Suspend
+
+#### New Features
+- **Quick Switcher in the sidebar and popup**: The same `Ctrl/Cmd+K` fuzzy tab search from the dashboard now works in the sidebar and the popup, with a **Quick Switch** button in the footer, matching the dashboard. It searches tabs across all windows and switches to the selected tab (and its window) on `Enter`.
+- **Auto-suspend idle tabs**: A new opt-in setting in the Tab Aging section of Settings. When on, a 30-minute background check discards tabs idle longer than the aging threshold (default 3 days) to free memory. Discarded tabs reload when clicked; pinned, audible, active, and non-web tabs are never suspended, and tabs with no recorded visit are left alone. Off by default, no new permissions.
+
+#### Internal
+- New shared modules `switcher_ui.js` (panel wiring, reused by sidebar and popup) and `switcher.css`, plus `tab_suspend.js` (pure suspend rules, loaded by the background worker). Covered by `tests/unit/switcherEverywhere.test.js` and `tests/unit/tabSuspend.test.js`.
 
 ### v1.4.0 — Quick Switcher & Smart Group Suggestions
 

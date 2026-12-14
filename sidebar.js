@@ -659,3 +659,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }, 800);
   });
 });
+
+// Quick Switcher (Ctrl+K) in the sidebar: the same fuzzy tab search as the dashboard.
+if (typeof initTabSwitcher === 'function') initTabSwitcher();
