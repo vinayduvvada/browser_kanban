@@ -2,10 +2,11 @@
 
 Organize open Chrome tabs on a visual board. Drag tabs into project groups, save sessions, and find what you need faster.
 
+👉 **[Install Browser Kanban from the Chrome Web Store](https://chromewebstore.google.com/detail/browser-kanban-%E2%80%93-visual-t/achgbkoodbkbbmjlmmhcmcnbnbokkepm)**
+
 ![Chrome Extension](https://img.shields.io/badge/Chrome-Extension-blue?logo=google-chrome)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-green)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
-![Chrome Web Store Version](https://img.shields.io/chrome-web-store/v/achgbkoodbkbbmjlmmhcmcnbnbokkepm)
 
 **7 users** on the Chrome Web Store · no ratings yet · v1.4.0, updated Dec 5, 2026 (checked Dec 8, 2026).
 
